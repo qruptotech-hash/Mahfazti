@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="محفظتي EGX" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style id="standalone-theme">
+    :root {
+      --background: #f4f6fa;
+      --content: #eef2f7;
+      --card: #ffffff;
+      --card-border: #e5eaf1;
+      --border: #d8e0eb;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0f766e;
+      --chart-2: #0284c7;
+      --chart-3: #d97706;
+      --chart-4: #6366f1;
+      --chart-5: #059669;
+      --chart-6: #e11d48;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111a2e;
+        --card: #162136;
+        --card-border: #22304c;
+        --border: #263554;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #14b8a6;
+        --primary-foreground: #042f2e;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #14b8a6;
+        --chart-2: #38bdf8;
+        --chart-3: #fbbf24;
+        --chart-4: #818cf8;
+        --chart-5: #34d399;
+        --chart-6: #fb7185;
+      }
+    }
+  </style>
+  <title>محفظتي — متابعة البورصة المصرية والاستثمارات</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Display", "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      min-height: 100%;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .glass-bar {
+      background-color: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .pill-soft-success {
+      background-color: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+    }
+    .pill-soft-error {
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+    }
+    .pill-soft-warning {
+      background-color: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+    }
+    .pill-soft-primary {
+      background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .safe-bottom {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+    .sheet-enter {
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { transform: translateY(-14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .card-press:active {
+      transform: scale(0.988);
+    }
+    input[type="date"] {
+      color-scheme: light dark;
+    }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--background);
+    }
+    @media (min-width: 640px) {
+      .app-shell.wide-mode {
+        max-width: 960px;
+      }
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="app-shell">
+    <!-- Toast Container -->
+    <div id="toast-root" class="fixed top-3 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md pointer-events-none space-y-2"></div>
+
+    <!-- Sticky iOS Top Header -->
+    <header class="glass-bar sticky top-0 z-30 border-b border-[var(--border)] px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 17l6-6 4 4 8-8"></path>
+              <path d="M17 7h4v4"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="header-title" class="text-base font-bold leading-tight truncate">محفظتي</h1>
+            <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+              <span>البورصة المصرية · ج.م</span>
+              <span id="demo-badge" class="hidden pill-soft-warning px-1.5 py-0.5 rounded-full font-medium">بيانات تجريبية</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-toggle-privacy" type="button" title="إخفاء/إظهار الأرصدة" class="w-9 h-9 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--foreground)] card-press">
+            <span id="privacy-icon"></span>
+          </button>
+          <button id="btn-toggle-width" type="button" title="توسيع/تضييق العرض" class="hidden sm:flex w-9 h-9 rounded-full bg-[var(--card)] border border-[var(--border)] items-center justify-center text-[var(--foreground)] card-press">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+          <button id="btn-open-settings" type="button" title="الإعدادات والعمولات" class="w-9 h-9 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--foreground)] card-press">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button id="btn-quick-add" type="button" title="إضافة جديدة" class="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shadow-sm card-press">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Reference Rates Bar -->
+      <div class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+        <button type="button" onclick="openRefRateModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] shrink-0 card-press">
+          <span class="text-[var(--muted-foreground)]">الدولار:</span>
+          <span id="ref-usd-badge" class="font-semibold tabular">49.85</span>
+          <span class="text-[var(--muted-foreground)]">ج.م</span>
+        </button>
+        <button type="button" onclick="openRefRateModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] shrink-0 card-press">
+          <span class="text-[var(--muted-foreground)]">ذهب 21:</span>
+          <span id="ref-gold-badge" class="font-semibold tabular">4,150</span>
+          <span class="text-[var(--muted-foreground)]">ج.م/جم</span>
+        </button>
+        <button type="button" onclick="openSettingsModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] shrink-0 card-press">
+          <span class="text-[var(--muted-foreground)]">عمولة السمسرة:</span>
+          <span id="ref-fee-badge" class="font-semibold tabular">0.19%</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scroll Content -->
+    <main id="main-content" class="flex-1 px-4 pt-3.5 pb-28 space-y-4"></main>
+
+    <!-- Sticky iOS Bottom Tab Bar -->
+    <nav class="glass-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[520px] z-30 border-t border-[var(--border)] px-2 pt-2 safe-bottom" id="bottom-nav">
+      <div class="grid grid-cols-5 gap-1">
+        <button type="button" data-tab="overview" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-xl text-xs font-medium transition-colors">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span>الرئيسية</span>
+        </button>
+        <button type="button" data-tab="holdings" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-xl text-xs font-medium transition-colors">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9v9z"></path>
+            <path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path>
+          </svg>
+          <span>الأصول</span>
+        </button>
+        <button type="button" data-tab="trades" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-xl text-xs font-medium transition-colors">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span>التداول</span>
+        </button>
+        <button type="button" data-tab="dividends" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-xl text-xs font-medium transition-colors">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <circle cx="12" cy="12" r="2.5"></circle>
+            <path d="M6 12h.01M18 12h.01"></path>
+          </svg>
+          <span>الكوبونات</span>
+        </button>
+        <button type="button" data-tab="watchlist" class="nav-tab relative flex flex-col items-center gap-1 py-1 rounded-xl text-xs font-medium transition-colors">
+          <span id="nav-alert-badge" class="hidden absolute top-0.5 right-[22%] min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--error)] text-[var(--primary-foreground)] text-xs font-bold flex items-center justify-center leading-none"></span>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>المراقبة</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Bottom Sheet Modal Root -->
+    <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Storage Key & Defaults
+    // =========================================================================
+    const STORAGE_KEY = 'mahfazti_egx_v1';
+
+    const EGX_SECTORS = [
+      'البنوك',
+      'العقارات',
+      'الصناعة والطاقة',
+      'المدفوعات والتكنولوجيا',
+      'البتروكيماويات والأسمدة',
+      'الخدمات المالية غير المصرفية',
+      'الاتصالات',
+      'الأغذية والمشروبات',
+      'أخرى'
+    ];
+
+    const EGX_DIRECTORY = [
+      { symbol: 'COMI', name: 'البنك التجاري الدولي', sector: 'البنوك' },
+      { symbol: 'TMGH', name: 'مجموعة طلعت مصطفى', sector: 'العقارات' },
+      { symbol: 'SWDY', name: 'السويدي إليكتريك', sector: 'الصناعة والطاقة' },
+      { symbol: 'FWRY', name: 'فوري لتكنولوجيا البنوك', sector: 'المدفوعات والتكنولوجيا' },
+      { symbol: 'ABUK', name: 'أبوقير للأسمدة', sector: 'البتروكيماويات والأسمدة' },
+      { symbol: 'HRHO', name: 'إي إف جي القابضة', sector: 'الخدمات المالية غير المصرفية' },
+      { symbol: 'ETEL', name: 'المصرية للاتصالات', sector: 'الاتصالات' },
+      { symbol: 'EAST', name: 'الشرقية للدخان', sector: 'الأغذية والمشروبات' },
+      { symbol: 'MFPC', name: 'موبكو للأسمدة', sector: 'البتروكيماويات والأسمدة' },
+      { symbol: 'ORAS', name: 'أوراسكوم كونستراكشون', sector: 'الصناعة والطاقة' },
+      { symbol: 'EKHO', name: 'القابضة المصرية الكويتية', sector: 'الخدمات المالية غير المصرفية' },
+      { symbol: 'JUFO', name: 'جهينة للصناعات الغذائية', sector: 'الأغذية والمشروبات' },
+      { symbol: 'EFID', name: 'إيديتا للصناعات الغذائية', sector: 'الأغذية والمشروبات' },
+      { symbol: 'PHDC', name: 'بالم هيلز للتعمير', sector: 'العقارات' },
+      { symbol: 'EMFD', name: 'إعمار مصر للتنمية', sector: 'العقارات' }
+    ];
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function createDemoState() {
+      return {
+        isDemo: true,
+        hideBalances: false,
+        wideMode: false,
+        activeTab: 'overview',
+        assetFilter: 'all',
+        tradeFilter: 'all',
+        tradeSearch: '',
+        chartRange: 'all',
+        settings: {
+          brokeragePct: 0.10,
+          fixedFee: 2.0,
+          stampTaxPct: 0.05,
+          regulatoryPct: 0.04,
+          dividendTaxPct: 5.0,
+          usdRate: 49.85,
+          gold21Rate: 4150
+        },
+        // Live editable current prices for EGX stocks
+        stockPrices: {
+          COMI: 84.50,
+          TMGH: 61.20,
+          SWDY: 92.40,
+          FWRY: 9.85,
+          ABUK: 57.60,
+          HRHO: 25.10,
+          ETEL: 34.80,
+          EAST: 32.40,
+          MFPC: 44.90,
+          ORAS: 295.00
+        },
+        // Buy/Sell trades ledger (prices & fees drive exact avg cost + realized P&L)
+        trades: [
+          { id: 't1', date: '2026-01-12', type: 'buy', symbol: 'COMI', name: 'البنك التجاري الدولي', sector: 'البنوك', qty: 600, price: 72.00, brokerageFee: 45.20, stampTax: 21.60, regulatoryFee: 17.28, totalFees: 84.08, note: 'شراء أساسي' },
+          { id: 't2', date: '2026-02-05', type: 'buy', symbol: 'TMGH', name: 'مجموعة طلعت مصطفى', sector: 'العقارات', qty: 1000, price: 54.00, brokerageFee: 56.00, stampTax: 27.00, regulatoryFee: 21.60, totalFees: 104.60, note: 'مركز استثماري' },
+          { id: 't3', date: '2026-02-20', type: 'buy', symbol: 'SWDY', name: 'السويدي إليكتريك', sector: 'الصناعة والطاقة', qty: 450, price: 76.00, brokerageFee: 36.20, stampTax: 17.10, regulatoryFee: 13.68, totalFees: 66.98, note: '' },
+          { id: 't4', date: '2026-03-14', type: 'buy', symbol: 'FWRY', name: 'فوري لتكنولوجيا البنوك', sector: 'المدفوعات والتكنولوجيا', qty: 3500, price: 8.40, brokerageFee: 31.40, stampTax: 14.70, regulatoryFee: 11.76, totalFees: 57.86, note: '' },
+          { id: 't5', date: '2026-04-08', type: 'buy', symbol: 'ABUK', name: 'أبوقير للأسمدة', sector: 'البتروكيماويات والأسمدة', qty: 500, price: 62.50, brokerageFee: 33.25, stampTax: 15.63, regulatoryFee: 12.50, totalFees: 61.38, note: '' },
+          { id: 't6', date: '2026-05-19', type: 'buy', symbol: 'COMI', name: 'البنك التجاري الدولي', sector: 'البنوك', qty: 400, price: 78.50, brokerageFee: 33.40, stampTax: 15.70, regulatoryFee: 12.56, totalFees: 61.66, note: 'تعزيز المركز' },
+          { id: 't7', date: '2026-06-22', type: 'sell', symbol: 'SWDY', name: 'السويدي إليكتريك', sector: 'الصناعة والطاقة', qty: 150, price: 88.00, brokerageFee: 15.20, stampTax: 6.60, regulatoryFee: 5.28, totalFees: 27.08, note: 'جني أرباح جزئي' },
+          { id: 't8', date: '2026-08-11', type: 'buy', symbol: 'HRHO', name: 'إي إف جي القابضة', sector: 'الخدمات المالية غير المصرفية', qty: 1200, price: 22.80, brokerageFee: 29.36, stampTax: 13.68, regulatoryFee: 10.94, totalFees: 53.98, note: '' },
+          { id: 't9', date: '2026-10-03', type: 'sell', symbol: 'COMI', name: 'البنك التجاري الدولي', sector: 'البنوك', qty: 200, price: 82.00, brokerageFee: 18.40, stampTax: 8.20, regulatoryFee: 6.56, totalFees: 33.16, note: 'تخفيف جزئي' }
+        ],
+        // Cash dividends / coupons
+        dividends: [
+          { id: 'd1', date: '2026-03-28', symbol: 'COMI', name: 'البنك التجاري الدولي', shares: 600, perShare: 2.50, taxPct: 5, gross: 1500, taxAmount: 75, netAmount: 1425, note: 'توزيع سنوي 2025' },
+          { id: 'd2', date: '2026-05-15', symbol: 'SWDY', name: 'السويدي إليكتريك', shares: 450, perShare: 1.50, taxPct: 5, gross: 675, taxAmount: 33.75, netAmount: 641.25, note: 'كوبون نقدي' },
+          { id: 'd3', date: '2026-07-08', symbol: 'ABUK', name: 'أبوقير للأسمدة', shares: 500, perShare: 5.00, taxPct: 5, gross: 2500, taxAmount: 125, netAmount: 2375, note: 'القسط الأول' },
+          { id: 'd4', date: '2026-09-20', symbol: 'HRHO', name: 'إي إف جي القابضة', shares: 1200, perShare: 0.75, taxPct: 5, gross: 900, taxAmount: 45, netAmount: 855, note: 'توزيع نقدي' },
+          { id: 'd5', date: '2026-11-12', symbol: 'ABUK', name: 'أبوقير للأسمدة', shares: 500, perShare: 2.50, taxPct: 5, gross: 1250, taxAmount: 62.50, netAmount: 1187.50, note: 'القسط الثاني' }
+        ],
+        // Other assets: funds, gold, certificates, usd
+        assets: [
+          { id: 'a1', category: 'fund', name: 'صندوق بريق النقدي', institution: 'أزيموت / ثاندر', units: 450, avgUnitCost: 112.40, currentUnitPrice: 126.80, purchaseDate: '2026-02-01' },
+          { id: 'a2', category: 'fund', name: 'صندوق أزيموت للذهب (AZ-Gold)', institution: 'أزيموت مصر', units: 2200, avgUnitCost: 15.80, currentUnitPrice: 19.65, purchaseDate: '2026-03-10' },
+          { id: 'a3', category: 'gold', name: 'سبيكة ذهب BTC عيار 24', karat: 24, grams: 10, buyPricePerGram: 4320, makingFee: 650, linkToRef: true, customPricePerGram: null, purchaseDate: '2026-04-02' },
+          { id: 'a4', category: 'gold', name: '2 جنيه ذهب عيار 21', karat: 21, grams: 16, buyPricePerGram: 3780, makingFee: 880, linkToRef: true, customPricePerGram: null, purchaseDate: '2026-06-15' },
+          { id: 'a5', category: 'certificate', name: 'الشهادة البلاتينية المتدرجة', bank: 'البنك الأهلي المصري', principal: 200000, annualRate: 23.5, payoutCycle: 'monthly', startDate: '2026-01-15', maturityDate: '2029-01-15' },
+          { id: 'a6', category: 'certificate', name: 'شهادة القمة الثلاثية', bank: 'بنك مصر', principal: 100000, annualRate: 21.5, payoutCycle: 'monthly', startDate: '2026-05-01', maturityDate: '2029-05-01' },
+          { id: 'a7', category: 'usd', name: 'حساب دولاري', institution: 'بنك / كاش', amount: 2500, buyRate: 48.20, linkToRef: true, customRate: null, purchaseDate: '2026-03-22' }
+        ],
+        // Watchlist with target price alerts
+        watchlist: [
+          { id: 'w1', symbol: 'EAST', name: 'الشرقية للدخان', assetType: 'stock', condition: 'above', targetPrice: 32.00, currentPrice: 32.40, dismissed: false, note: 'هدف جني أرباح' },
+          { id: 'w2', symbol: 'ETEL', name: 'المصرية للاتصالات', assetType: 'stock', condition: 'below', targetPrice: 33.50, currentPrice: 34.80, dismissed: false, note: 'منطقة شراء مناسبة' },
+          { id: 'w3', symbol: 'MFPC', name: 'موبكو للأسمدة', assetType: 'stock', condition: 'above', targetPrice: 48.00, currentPrice: 44.90, dismissed: false, note: 'مراقبة اختراق المقاومة' },
+          { id: 'w4', symbol: 'ORAS', name: 'أوراسكوم كونستراكشون', assetType: 'stock', condition: 'below', targetPrice: 280.00, currentPrice: 295.00, dismissed: false, note: 'انتظار تراجع السهم' },
+          { id: 'w5', symbol: 'USD', name: 'الدولار الأمريكي (ج.م/$)', assetType: 'usd', condition: 'above', targetPrice: 51.00, currentPrice: 49.85, dismissed: false, note: 'متابعة سعر الصرف' }
+        ]
+      };
+    }
+
+    function createEmptyState() {
+      const demo = createDemoState();
+      return {
+        ...demo,
+        isDemo: false,
+        stockPrices: {},
+        trades: [],
+        dividends: [],
+        assets: [],
+        watchlist: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDemoState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return createDemoState();
+        return {
+          ...createDemoState(),
+          ...parsed,
+          settings: { ...createDemoState().settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return createDemoState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    // =========================================================================
+    // Formatting Helpers
+    // =========================================================================
+    function fmtNum(val, decimals = 2) {
+      if (!isFinite(val)) val = 0;
+      return val.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function fmtInt(val) {
+      if (!isFinite(val)) val = 0;
+      return Math.round(val).toLocaleString('en-US');
+    }
+
+    function fmtEGP(val, decimals = 0, forceSign = false) {
+      if (state.hideBalances) return '•••••• ج.م';
+      if (!isFinite(val)) val = 0;
+      const sign = forceSign && val > 0 ? '+' : '';
+      return `${sign}${fmtNum(val, decimals)} ج.م`;
+    }
+
+    function fmtPct(val, decimals = 2, forceSign = true) {
+      if (!isFinite(val)) val = 0;
+      const sign = forceSign && val > 0 ? '+' : '';
+      return `${sign}${fmtNum(val, decimals)}%`;
+    }
+
+    function fmtDateAr(isoDate) {
+      if (!isoDate) return '—';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const m = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      return `${d} ${months[m] || parts[1]} ${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function totalFeePct() {
+      const s = state.settings;
+      return (Number(s.brokeragePct) || 0) + (Number(s.stampTaxPct) || 0) + (Number(s.regulatoryPct) || 0);
+    }
+
+    function calcTradeFees(gross) {
+      const s = state.settings;
+      const brokerageFee = gross * ((Number(s.brokeragePct) || 0) / 100) + (Number(s.fixedFee) || 0);
+      const stampTax = gross * ((Number(s.stampTaxPct) || 0) / 100);
+      const regulatoryFee = gross * ((Number(s.regulatoryPct) || 0) / 100);
+      return {
+        brokerageFee: round2(brokerageFee),
+        stampTax: round2(stampTax),
+        regulatoryFee: round2(regulatoryFee),
+        totalFees: round2(brokerageFee + stampTax + regulatoryFee)
+      };
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) || 0) * 100) / 100;
+    }
+
+    function goldRateForKarat(karat) {
+      const g21 = Number(state.settings.gold21Rate) || 0;
+      if (karat === 24) return g21 * (24 / 21);
+      if (karat === 18) return g21 * (18 / 21);
+      return g21;
+    }
+
+    function monthsBetween(startIso, endDate = new Date()) {
+      const s = new Date(startIso + 'T00:00:00');
+      if (isNaN(s.getTime())) return 0;
+      const diffMs = endDate - s;
+      if (diffMs <= 0) return 0;
+      return diffMs / (1000 * 60 * 60 * 24 * 30.4375);
+    }
+
+    function daysUntil(isoDate) {
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return null;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.ceil((d - now) / (1000 * 60 * 60 * 24));
+    }
+
+    // =========================================================================
+    // Core Financial Calculation Engine
+    // =========================================================================
+    function computePortfolio() {
+      // 1. Replay trades chronologically for exact weighted average cost & realized P&L
+      const sortedTrades = [...state.trades].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return String(a.id).localeCompare(String(b.id));
+      });
+
+      const posMap = {};
+      let totalTradeFees = 0;
+      let totalRealizedPnL = 0;
+      const tradeEnriched = [];
+
+      for (const t of sortedTrades) {
+        const sym = t.symbol.toUpperCase().trim();
+        if (!posMap[sym]) {
+          posMap[sym] = {
+            symbol: sym,
+            name: t.name || sym,
+            sector: t.sector || 'أخرى',
+            qty: 0,
+            totalCost: 0,
+            avgCost: 0,
+            realizedPnL: 0,
+            totalFees: 0,
+            buyCount: 0,
+            sellCount: 0,
+            dividendsNet: 0
+          };
+        }
+        const p = posMap[sym];
+        const qty = Number(t.qty) || 0;
+        const price = Number(t.price) || 0;
+        const fees = Number(t.totalFees) || 0;
+        totalTradeFees += fees;
+        p.totalFees += fees;
+        let tradeRealized = null;
+
+        if (t.type === 'buy') {
+          p.qty += qty;
+          p.totalCost += qty * price + fees;
+          p.avgCost = p.qty > 0 ? p.totalCost / p.qty : 0;
+          p.buyCount++;
+        } else if (t.type === 'sell') {
+          const soldQty = Math.min(qty, p.qty);
+          const costBasis = soldQty * p.avgCost;
+          const proceeds = qty * price - fees;
+          tradeRealized = proceeds - (qty * p.avgCost);
+          p.realizedPnL += tradeRealized;
+          totalRealizedPnL += tradeRealized;
+          p.qty = Math.max(0, p.qty - qty);
+          p.totalCost = p.qty > 0 ? Math.max(0, p.totalCost - costBasis) : 0;
+          p.avgCost = p.qty > 0 ? p.totalCost / p.qty : 0;
+          p.sellCount++;
+        }
+
+        tradeEnriched.push({ ...t, computedRealized: tradeRealized });
+      }
+
+      // Attach dividends per ticker
+      let totalDividendsGross = 0;
+      let totalDividendsTax = 0;
+      let totalDividendsNet = 0;
+      const divByMonth = {};
+      const divByYear = {};
+      const currentYear = String(new Date().getFullYear());
+      let dividendsCurrentYear = 0;
+
+      for (const d of state.dividends) {
+        const sym = (d.symbol || '').toUpperCase().trim();
+        const gross = Number(d.gross) || (Number(d.shares) * Number(d.perShare));
+        const tax = Number(d.taxAmount) ?? (gross * ((Number(d.taxPct) || 0) / 100));
+        const net = Number(d.netAmount) ?? (gross - tax);
+        totalDividendsGross += gross;
+        totalDividendsTax += tax;
+        totalDividendsNet += net;
+        if (posMap[sym]) posMap[sym].dividendsNet += net;
+        const ym = (d.date || '').slice(0, 7);
+        const yr = (d.date || '').slice(0, 4);
+        if (ym) divByMonth[ym] = (divByMonth[ym] || 0) + net;
+        if (yr) divByYear[yr] = (divByYear[yr] || 0) + net;
+        if (yr === currentYear) dividendsCurrentYear += net;
+      }
+
+      // Build open stock holdings
+      const feePct = totalFeePct();
+      const stockHoldings = [];
+      let stocksCost = 0;
+      let stocksValue = 0;
+      const sectorMap = {};
+
+      for (const p of Object.values(posMap)) {
+        if (p.qty <= 0.0001) continue;
+        const currentPrice = Number(state.stockPrices[p.symbol] ?? p.avgCost);
+        const marketValue = p.qty * currentPrice;
+        const unrealizedPnL = marketValue - p.totalCost;
+        const unrealizedPct = p.totalCost > 0 ? (unrealizedPnL / p.totalCost) * 100 : 0;
+        const sellFeeRate = feePct / 100;
+        const breakEvenPrice = sellFeeRate < 1
+          ? (p.avgCost + (Number(state.settings.fixedFee) || 0) / p.qty) / (1 - sellFeeRate)
+          : p.avgCost;
+
+        stocksCost += p.totalCost;
+        stocksValue += marketValue;
+        sectorMap[p.sector] = (sectorMap[p.sector] || 0) + marketValue;
+
+        stockHoldings.push({
+          ...p,
+          currentPrice,
+          marketValue,
+          unrealizedPnL,
+          unrealizedPct,
+          breakEvenPrice
+        });
+      }
+
+      stockHoldings.sort((a, b) => b.marketValue - a.marketValue);
+
+      // Other assets: funds, gold, certificates, usd
+      let fundsCost = 0, fundsValue = 0;
+      let goldCost = 0, goldValue = 0;
+      let certsCost = 0, certsValue = 0, certsAccrued = 0, monthlyPassiveIncome = 0;
+      let usdCost = 0, usdValue = 0;
+
+      const enrichedAssets = state.assets.map(a => {
+        if (a.category === 'fund') {
+          const cost = (Number(a.units) || 0) * (Number(a.avgUnitCost) || 0);
+          const value = (Number(a.units) || 0) * (Number(a.currentUnitPrice) || 0);
+          const pnl = value - cost;
+          fundsCost += cost;
+          fundsValue += value;
+          return { ...a, cost, value, pnl, pnlPct: cost > 0 ? (pnl / cost) * 100 : 0 };
+        }
+        if (a.category === 'gold') {
+          const grams = Number(a.grams) || 0;
+          const cost = grams * (Number(a.buyPricePerGram) || 0) + (Number(a.makingFee) || 0);
+          const unitRate = a.linkToRef ? goldRateForKarat(Number(a.karat) || 21) : (Number(a.customPricePerGram) || 0);
+          const value = grams * unitRate;
+          const pnl = value - cost;
+          goldCost += cost;
+          goldValue += value;
+          return { ...a, unitRate, cost, value, pnl, pnlPct: cost > 0 ? (pnl / cost) * 100 : 0 };
+        }
+        if (a.category === 'certificate') {
+          const principal = Number(a.principal) || 0;
+          const annualRate = Number(a.annualRate) || 0;
+          const monthlyInterest = (principal * (annualRate / 100)) / 12;
+          const elapsedMonths = monthsBetween(a.startDate);
+          const maturityDays = daysUntil(a.maturityDate);
+          const maxMonths = maturityDays !== null && maturityDays < 0
+            ? monthsBetween(a.startDate, new Date(a.maturityDate + 'T00:00:00'))
+            : elapsedMonths;
+          const accrued = monthlyInterest * Math.max(0, maxMonths);
+          certsCost += principal;
+          certsValue += principal; // Principal value; accrued tracked separately
+          certsAccrued += accrued;
+          if (maturityDays === null || maturityDays >= 0) {
+            monthlyPassiveIncome += monthlyInterest;
+          }
+          return {
+            ...a,
+            cost: principal,
+            value: principal,
+            monthlyInterest,
+            accrued,
+            maturityDays,
+            pnl: accrued,
+            pnlPct: principal > 0 ? (accrued / principal) * 100 : 0
+          };
+        }
+        if (a.category === 'usd') {
+          const amount = Number(a.amount) || 0;
+          const buyRate = Number(a.buyRate) || 0;
+          const currentRate = a.linkToRef ? (Number(state.settings.usdRate) || 0) : (Number(a.customRate) || 0);
+          const cost = amount * buyRate;
+          const value = amount * currentRate;
+          const pnl = value - cost;
+          usdCost += cost;
+          usdValue += value;
+          return { ...a, currentRate, cost, value, pnl, pnlPct: cost > 0 ? (pnl / cost) * 100 : 0 };
+        }
+        return { ...a, cost: 0, value: 0, pnl: 0, pnlPct: 0 };
+      });
+
+      const totalCost = stocksCost + fundsCost + goldCost + certsCost + usdCost;
+      const totalValue = stocksValue + fundsValue + goldValue + certsValue + usdValue;
+      const totalUnrealizedPnL = (stocksValue - stocksCost) + (fundsValue - fundsCost) + (goldValue - goldCost) + (usdValue - usdCost);
+      const totalUnrealizedPct = totalCost > 0 ? (totalUnrealizedPnL / totalCost) * 100 : 0;
+      const totalNetReturn = totalUnrealizedPnL + totalRealizedPnL + totalDividendsNet + certsAccrued;
+      const totalNetReturnPct = totalCost > 0 ? (totalNetReturn / totalCost) * 100 : 0;
+
+      // Sync Watchlist prices for stocks/usd if linked
+      const watchlistEvaluated = state.watchlist.map(w => {
+        let cur = Number(w.currentPrice) || 0;
+        if (w.assetType === 'stock' && state.stockPrices[w.symbol] !== undefined) {
+          cur = Number(state.stockPrices[w.symbol]);
+        } else if (w.assetType === 'usd') {
+          cur = Number(state.settings.usdRate) || cur;
+        } else if (w.assetType === 'gold') {
+          cur = Number(state.settings.gold21Rate) || cur;
+        }
+        const target = Number(w.targetPrice) || 0;
+        const triggered = w.condition === 'above' ? cur >= target : cur <= target;
+        const diff = target - cur;
+        const diffPct = cur > 0 ? (diff / cur) * 100 : 0;
+        // Progress toward target (0..100)
+        let progress = 0;
+        if (triggered) progress = 100;
+        else if (w.condition === 'above' && target > 0) progress = Math.max(5, Math.min(98, (cur / target) * 100));
+        else if (w.condition === 'below' && cur > 0) progress = Math.max(5, Math.min(98, (target / cur) * 100));
+        return { ...w, currentPrice: cur, triggered, activeAlert: triggered && !w.dismissed, diff, diffPct, progress };
+      });
+
+      const activeAlerts = watchlistEvaluated.filter(w => w.activeAlert);
+
+      // Allocation segments
+      const allocation = [
+        { key: 'stocks', label: 'أسهم البورصة', value: stocksValue, color: 'var(--chart-1)' },
+        { key: 'certificate', label: 'شهادات ادخار', value: certsValue, color: 'var(--chart-2)' },
+        { key: 'gold', label: 'ذهب', value: goldValue, color: 'var(--chart-3)' },
+        { key: 'usd', label: 'دولار أمريكي', value: usdValue, color: 'var(--chart-4)' },
+        { key: 'fund', label: 'صناديق استثمار', value: fundsValue, color: 'var(--chart-5)' }
+      ].filter(x => x.value > 0);
+
+      // Sectors sorted
+      const sectorColors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
+      const sectors = Object.entries(sectorMap)
+        .map(([label, value], i) => ({
+          label,
+          value,
+          pct: stocksValue > 0 ? (value / stocksValue) * 100 : 0,
+          color: sectorColors[i % sectorColors.length]
+        }))
+        .sort((a, b) => b.value - a.value);
+
+      // Concentration check
+      const topHolding = stockHoldings[0] || null;
+      const topStockWeightOverall = topHolding && totalValue > 0 ? (topHolding.marketValue / totalValue) * 100 : 0;
+      const topStockWeightInStocks = topHolding && stocksValue > 0 ? (topHolding.marketValue / stocksValue) * 100 : 0;
+
+      // Dividend Yield on Cost (stocks)
+      const yieldOnCost = stocksCost > 0 ? (dividendsCurrentYear / stocksCost) * 100 : 0;
+
+      return {
+        posMap,
+        stockHoldings,
+        enrichedAssets,
+        tradeEnriched: tradeEnriched.reverse(),
+        stocksCost,
+        stocksValue,
+        stocksUnrealizedPnL: stocksValue - stocksCost,
+        stocksUnrealizedPct: stocksCost > 0 ? ((stocksValue - stocksCost) / stocksCost) * 100 : 0,
+        fundsCost, fundsValue,
+        goldCost, goldValue,
+        certsCost, certsValue, certsAccrued, monthlyPassiveIncome,
+        usdCost, usdValue,
+        totalCost,
+        totalValue,
+        totalUnrealizedPnL,
+        totalUnrealizedPct,
+        totalRealizedPnL,
+        totalTradeFees,
+        totalDividendsGross,
+        totalDividendsTax,
+        totalDividendsNet,
+        dividendsCurrentYear,
+        divByMonth,
+        divByYear,
+        yieldOnCost,
+        totalNetReturn,
+        totalNetReturnPct,
+        allocation,
+        sectors,
+        watchlistEvaluated,
+        activeAlerts,
+        topHolding,
+        topStockWeightOverall,
+        topStockWeightInStocks
+      };
+    }
+
+    // Build cumulative invested vs value curve based on actual trade/asset dates
+    function buildPerformanceSeries(port, range = 'all') {
+      const events = [];
+      for (const t of state.trades) {
+        const cash = t.type === 'buy'
+          ? (Number(t.qty) * Number(t.price) + (Number(t.totalFees) || 0))
+          : -(Number(t.qty) * Number(t.price) - (Number(t.totalFees) || 0));
+        events.push({ date: t.date, delta: cash });
+      }
+      for (const a of port.enrichedAssets) {
+        const dt = a.purchaseDate || a.startDate || '2026-01-01';
+        events.push({ date: dt, delta: a.cost });
+      }
+      if (events.length === 0) return [];
+      events.sort((a, b) => a.date.localeCompare(b.date));
+
+      let runningCost = 0;
+      const points = [];
+      for (const ev of events) {
+        runningCost = Math.max(0, runningCost + ev.delta);
+        const last = points[points.length - 1];
+        if (last && last.date === ev.date) {
+          last.cost = runningCost;
+        } else {
+          points.push({ date: ev.date, cost: runningCost });
+        }
+      }
+      const today = todayISO();
+      if (points[points.length - 1].date !== today) {
+        points.push({ date: today, cost: port.totalCost });
+      }
+
+      // Interpolate estimated portfolio value smoothly from first cost to current totalValue + accrued + dividends
+      const targetVal = port.totalValue + port.certsAccrued + port.totalDividendsNet;
+      const gainRatio = port.totalCost > 0 ? (targetVal / port.totalCost) - 1 : 0;
+      const enriched = points.map((pt, idx) => {
+        const frac = points.length > 1 ? idx / (points.length - 1) : 1;
+        // Slight realistic progression curve converging cleanly to exact current value
+        const val = idx === points.length - 1
+          ? port.totalValue
+          : pt.cost * (1 + gainRatio * Math.pow(frac, 1.15));
+        return { date: pt.date, cost: pt.cost, value: Math.max(0, val) };
+      });
+
+      if (range === 'all' || enriched.length <= 2) return enriched;
+      const daysMap = { '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - (daysMap[range] || 3650));
+      const cutoffStr = cutoff.toISOString().slice(0, 10);
+      const filtered = enriched.filter(p => p.date >= cutoffStr);
+      return filtered.length >= 2 ? filtered : enriched.slice(-Math.min(4, enriched.length));
+    }
+
+    // =========================================================================
+    // SVG Charts (Zero external libraries, crisp & theme-aware)
+    // =========================================================================
+    function renderDonutSVG(segments, centerLabel, centerVal) {
+      const total = segments.reduce((s, x) => s + x.value, 0);
+      if (total <= 0) {
+        return `<div class="text-center py-6 text-xs text-[var(--muted-foreground)]">لا توجد أصول لعرض التوزيع بعد</div>`;
+      }
+      const r = 60, cx = 80, cy = 80, strokeW = 20;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+      const circles = segments.map(seg => {
+        const frac = seg.value / total;
+        const dash = Math.max(0, frac * circ - 2.5);
+        const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="${strokeW}" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += frac * circ;
+        return el;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 160 160" class="w-36 h-36 shrink-0" role="img" aria-label="توزيع المحفظة">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="${strokeW}" opacity="0.35" />
+          ${circles}
+          <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${escapeHtml(centerLabel)}</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--foreground)" font-size="14" font-weight="700">${escapeHtml(centerVal)}</text>
+        </svg>
+      `;
+    }
+
+    function renderAreaChartSVG(series) {
+      if (!series || series.length < 2) {
+        return `<div class="text-center py-8 text-xs text-[var(--muted-foreground)]">أضف صفقتين أو أصلين لعرض منحنى النمو</div>`;
+      }
+      const W = 420, H = 155, padL = 10, padR = 10, padT = 16, padB = 26;
+      const values = series.flatMap(p => [p.value, p.cost]);
+      const minV = Math.min(...values) * 0.94;
+      const maxV = Math.max(...values) * 1.04 || 100;
+      const spanV = Math.max(1, maxV - minV);
+      const xAt = i => padL + (i / (series.length - 1)) * (W - padL - padR);
+      const yAt = v => padT + (1 - (v - minV) / spanV) * (H - padT - padB);
+
+      const lineVal = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`).join(' ');
+      const areaVal = `${lineVal} L${xAt(series.length - 1).toFixed(1)},${(H - padB).toFixed(1)} L${xAt(0).toFixed(1)},${(H - padB).toFixed(1)} Z`;
+      const lineCost = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(p.cost).toFixed(1)}`).join(' ');
+      const last = series[series.length - 1];
+      const first = series[0];
+      const isUp = last.value >= last.cost;
+      const strokeColor = isUp ? 'var(--success)' : 'var(--error)';
+
+      const fmtShortDate = iso => {
+        const parts = iso.split('-');
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}` : iso;
+      };
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="منحنى نمو المحفظة">
+          <defs>
+            <linearGradient id="pfGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.26" />
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1" />
+          <line x1="${padL}" y1="${(padT + H - padB) / 2}" x2="${W - padR}" y2="${(padT + H - padB) / 2}" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1" />
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1" />
+          <path d="${areaVal}" fill="url(#pfGrad)" />
+          <path d="${lineCost}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.6" stroke-dasharray="4 3" />
+          <path d="${lineVal}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="${xAt(series.length - 1).toFixed(1)}" cy="${yAt(last.value).toFixed(1)}" r="4.2" fill="${strokeColor}" stroke="var(--card)" stroke-width="2" />
+          <text x="${padL + 4}" y="${H - 7}" fill="var(--muted-foreground)" font-size="12" text-anchor="start">${escapeHtml(fmtShortDate(first.date))}</text>
+          <text x="${W - padR - 4}" y="${H - 7}" fill="var(--muted-foreground)" font-size="12" text-anchor="end">${escapeHtml(fmtShortDate(last.date))}</text>
+        </svg>
+      `;
+    }
+
+    function renderBarChartSVG(entries) {
+      if (!entries.length) {
+        return `<div class="text-center py-6 text-xs text-[var(--muted-foreground)]">لا توجد توزيعات نقدية مسجلة لعرض المخطط</div>`;
+      }
+      const W = 400, H = 165, padL = 16, padR = 16, padT = 22, padB = 30;
+      const maxV = Math.max(...entries.map(e => e.value), 1);
+      const slot = (W - padL - padR) / entries.length;
+      const barW = Math.min(38, slot * 0.56);
+
+      const bars = entries.map((e, i) => {
+        const bh = Math.max(4, (e.value / maxV) * (H - padT - padB));
+        const x = padL + i * slot + (slot - barW) / 2;
+        const y = H - padB - bh;
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="var(--chart-1)" />
+          <text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(13, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${state.hideBalances ? '••' : fmtInt(e.value)}</text>
+          <text x="${(x + barW / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${escapeHtml(e.label)}</text>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="التوزيعات النقدية">
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1" />
+          ${bars}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // Toast Notification
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      const tone = type === 'error' ? 'border-[var(--error)]' : type === 'warning' ? 'border-[var(--warning)]' : 'border-[var(--success)]';
+      el.className = `toast-enter pointer-events-auto rounded-2xl bg-[var(--card)] border ${tone} shadow-lg px-4 py-2.5 text-sm font-medium text-[var(--foreground)] flex items-center justify-between gap-2`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.25s ease';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 260);
+      }, 2900);
+    }
+
+    // =========================================================================
+    // Render Functions per Tab
+    // =========================================================================
+    function render() {
+      const port = computePortfolio();
+
+      // Header updates
+      const titles = {
+        overview: 'محفظتي',
+        holdings: 'الأصول والمحفظة',
+        trades: 'سجل التداول',
+        dividends: 'الكوبونات والأداء',
+        watchlist: 'المراقبة والتنبيهات'
+      };
+      document.getElementById('header-title').textContent = titles[state.activeTab] || 'محفظتي';
+      document.getElementById('demo-badge').classList.toggle('hidden', !state.isDemo);
+      document.getElementById('ref-usd-badge').textContent = fmtNum(state.settings.usdRate, 2);
+      document.getElementById('ref-gold-badge').textContent = fmtInt(state.settings.gold21Rate);
+      document.getElementById('ref-fee-badge').textContent = `${fmtNum(totalFeePct(), 2)}%`;
+
+      document.getElementById('privacy-icon').innerHTML = state.hideBalances
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+      // Width mode
+      const shell = document.getElementById('app');
+      const bnav = document.getElementById('bottom-nav');
+      if (state.wideMode) {
+        shell.classList.add('wide-mode');
+        bnav.style.maxWidth = '960px';
+      } else {
+        shell.classList.remove('wide-mode');
+        bnav.style.maxWidth = '520px';
+      }
+
+      // Active tab styling + alert badge
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-[var(--primary)]', isActive);
+        btn.classList.toggle('text-[var(--muted-foreground)]', !isActive);
+      });
+      const alertBadge = document.getElementById('nav-alert-badge');
+      if (port.activeAlerts.length > 0) {
+        alertBadge.textContent = port.activeAlerts.length;
+        alertBadge.classList.remove('hidden');
+      } else {
+        alertBadge.classList.add('hidden');
+      }
+
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'overview') main.innerHTML = renderOverviewTab(port);
+      else if (state.activeTab === 'holdings') main.innerHTML = renderHoldingsTab(port);
+      else if (state.activeTab === 'trades') main.innerHTML = renderTradesTab(port);
+      else if (state.activeTab === 'dividends') main.innerHTML = renderDividendsTab(port);
+      else if (state.activeTab === 'watchlist') main.innerHTML = renderWatchlistTab(port);
+    }
+
+    function renderOverviewTab(port) {
+      const series = buildPerformanceSeries(port, state.chartRange);
+      const isUp = port.totalNetReturn >= 0;
+      const isUnrUp = port.totalUnrealizedPnL >= 0;
+
+      const alertBanner = port.activeAlerts.length > 0 ? `
+        <button type="button" onclick="switchTab('watchlist')" class="w-full text-right rounded-2xl bg-[var(--card)] border border-[var(--error)] p-3 flex items-center justify-between gap-3 card-press">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl pill-soft-error flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--error)]">تم تفعيل ${port.activeAlerts.length} تنبيه سعر!</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(port.activeAlerts.map(a => a.symbol).join('، '))} — اضغط للمراجعة</div>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-[var(--primary)] shrink-0">عرض</span>
+        </button>
+      ` : '';
+
+      const rangeBtns = [
+        { k: '1m', l: '1ش' },
+        { k: '3m', l: '3ش' },
+        { k: '6m', l: '6ش' },
+        { k: '1y', l: 'سنة' },
+        { k: 'all', l: 'الكل' }
+      ].map(r => `
+        <button type="button" onclick="setChartRange('${r.k}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${state.chartRange === r.k ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${r.l}</button>
+      `).join('');
+
+      const allocationLegend = port.allocation.map(seg => {
+        const pct = port.totalValue > 0 ? (seg.value / port.totalValue) * 100 : 0;
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${seg.color}"></span>
+              <span class="truncate">${escapeHtml(seg.label)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 tabular">
+              <span class="text-[var(--muted-foreground)]">${fmtNum(pct, 1)}%</span>
+              <span class="font-semibold">${fmtEGP(seg.value, 0)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Top gainers & losers from EGX stocks
+      const byPerf = [...port.stockHoldings].sort((a, b) => b.unrealizedPct - a.unrealizedPct);
+      const topCards = byPerf.slice(0, 4).map(st => `
+        <button type="button" onclick="openStockDetail('${escapeHtml(st.symbol)}')" class="shrink-0 w-36 text-right rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3 card-press">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold">${escapeHtml(st.symbol)}</span>
+            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-md tabular ${st.unrealizedPct >= 0 ? 'pill-soft-success' : 'pill-soft-error'}">${fmtPct(st.unrealizedPct, 1)}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate mt-1">${escapeHtml(st.name)}</div>
+          <div class="text-sm font-bold tabular mt-1.5">${fmtNum(st.currentPrice, 2)} ج.م</div>
+        </button>
+      `).join('');
+
+      const quickActions = `
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="openTradeModal('buy')" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] py-2.5 px-1 flex flex-col items-center gap-1 text-xs font-medium card-press">
+            <span class="w-8 h-8 rounded-full pill-soft-success flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <span>شراء سهم</span>
+          </button>
+          <button type="button" onclick="openTradeModal('sell')" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] py-2.5 px-1 flex flex-col items-center gap-1 text-xs font-medium card-press">
+            <span class="w-8 h-8 rounded-full pill-soft-error flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <span>بيع سهم</span>
+          </button>
+          <button type="button" onclick="openDividendModal()" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] py-2.5 px-1 flex flex-col items-center gap-1 text-xs font-medium card-press">
+            <span class="w-8 h-8 rounded-full pill-soft-primary flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+            </span>
+            <span>كوبون</span>
+          </button>
+          <button type="button" onclick="openAssetModal('gold')" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] py-2.5 px-1 flex flex-col items-center gap-1 text-xs font-medium card-press">
+            <span class="w-8 h-8 rounded-full pill-soft-warning flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 8 12 22 5 8 12 2"/></svg>
+            </span>
+            <span>أصل جديد</span>
+          </button>
+        </div>
+      `;
+
+      return `
+        ${alertBanner}
+
+        <!-- Hero Total Portfolio Card -->
+        <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)] font-medium">إجمالي قيمة المحفظة</div>
+              <div class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular mt-1">${fmtEGP(port.totalValue, 0)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold tabular ${isUp ? 'pill-soft-success' : 'pill-soft-error'}">
+              ${fmtPct(port.totalNetReturnPct, 2)}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-[var(--card-border)]">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">إجمالي التكلفة المستثمرة</div>
+              <div class="text-sm font-bold tabular mt-0.5">${fmtEGP(port.totalCost, 0)}</div>
+            </div>
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">صافي العائد الكلي</div>
+              <div class="text-sm font-bold tabular mt-0.5 ${isUp ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtEGP(port.totalNetReturn, 0, true)}</div>
+            </div>
+          </div>
+
+          <!-- Detailed Return Chips -->
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+            <div class="rounded-xl bg-[var(--content)] p-2">
+              <div class="text-[var(--muted-foreground)]">غير محقق</div>
+              <div class="font-bold tabular mt-0.5 ${isUnrUp ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtEGP(port.totalUnrealizedPnL, 0, true)}</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] p-2">
+              <div class="text-[var(--muted-foreground)]">أرباح محققة</div>
+              <div class="font-bold tabular mt-0.5 ${port.totalRealizedPnL >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtEGP(port.totalRealizedPnL, 0, true)}</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] p-2">
+              <div class="text-[var(--muted-foreground)]">كوبونات مستلمة</div>
+              <div class="font-bold tabular mt-0.5 text-[var(--primary)]">${fmtEGP(port.totalDividendsNet, 0)}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Actions -->
+        ${quickActions}
+
+        <!-- Performance Curve -->
+        <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">مؤشر أداء المحفظة</h2>
+              <div class="text-xs text-[var(--muted-foreground)]">القيمة الحالية مقابل رأس المال المستثمر (خط متقطع)</div>
+            </div>
+            <div class="flex items-center gap-0.5 bg-[var(--content)] rounded-xl p-0.5 shrink-0">${rangeBtns}</div>
+          </div>
+          ${renderAreaChartSVG(series)}
+        </section>
+
+        <!-- Portfolio Allocation Donut -->
+        <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">توزيع المحفظة حسب نوع الأصل</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">${port.allocation.length} فئات</span>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            ${renderDonutSVG(port.allocation, 'الإجمالي', state.hideBalances ? '••••' : (port.totalValue >= 1000000 ? `${fmtNum(port.totalValue / 1000000, 2)}م` : `${fmtInt(port.totalValue / 1000)}ألف`))}
+            <div class="flex-1 w-full space-y-2.5">${allocationLegend || '<div class="text-xs text-[var(--muted-foreground)]">أضف استثماراتك لبدء التحليل.</div>'}</div>
+          </div>
+          ${port.monthlyPassiveIncome > 0 ? `
+            <div class="pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">دخل شهري متوقع من الشهادات</span>
+              <span class="font-bold text-[var(--success)] tabular">${fmtEGP(port.monthlyPassiveIncome, 0)} / شهر</span>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- Top Stocks Horizontal Strip -->
+        ${port.stockHoldings.length > 0 ? `
+          <section class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <h2 class="text-sm font-bold">أداء أسهم البورصة المصرية (EGX)</h2>
+              <button type="button" onclick="switchTab('holdings', 'stock')" class="text-xs font-semibold text-[var(--primary)]">عرض الكل</button>
+            </div>
+            <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">${topCards}</div>
+          </section>
+        ` : ''}
+
+        <!-- Quick KPI Summary Grid -->
+        <section class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">أسهم البورصة المصرية</div>
+            <div class="text-base font-bold tabular mt-1">${fmtEGP(port.stocksValue, 0)}</div>
+            <div class="text-xs font-semibold tabular mt-0.5 ${port.stocksUnrealizedPnL >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtPct(port.stocksUnrealizedPct, 2)} (${port.stockHoldings.length} سهم)</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">إجمالي العمولات والضرائب</div>
+            <div class="text-base font-bold tabular mt-1">${fmtEGP(port.totalTradeFees + port.totalDividendsTax, 0)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">تداول + ضريبة كوبونات</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderHoldingsTab(port) {
+      const filters = [
+        { k: 'all', l: 'الكل', c: port.stockHoldings.length + port.enrichedAssets.length },
+        { k: 'stock', l: 'أسهم EGX', c: port.stockHoldings.length },
+        { k: 'fund', l: 'صناديق', c: port.enrichedAssets.filter(a => a.category === 'fund').length },
+        { k: 'gold', l: 'ذهب', c: port.enrichedAssets.filter(a => a.category === 'gold').length },
+        { k: 'certificate', l: 'شهادات', c: port.enrichedAssets.filter(a => a.category === 'certificate').length },
+        { k: 'usd', l: 'دولار', c: port.enrichedAssets.filter(a => a.category === 'usd').length }
+      ];
+
+      const filterBar = filters.map(f => `
+        <button type="button" onclick="setAssetFilter('${f.k}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${state.assetFilter === f.k ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]'}">
+          ${f.l} (${f.c})
+        </button>
+      `).join('');
+
+      const showStocks = state.assetFilter === 'all' || state.assetFilter === 'stock';
+      const showOthers = state.assetFilter !== 'stock';
+
+      const stockCards = showStocks && port.stockHoldings.length > 0 ? `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-sm font-bold">أسهم البورصة المصرية</h2>
+            <button type="button" onclick="openTradeModal('buy')" class="text-xs font-semibold text-[var(--primary)]">+ شراء سهم</button>
+          </div>
+          ${port.stockHoldings.map(st => {
+            const weight = port.totalValue > 0 ? (st.marketValue / port.totalValue) * 100 : 0;
+            const up = st.unrealizedPnL >= 0;
+            return `
+              <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <button type="button" onclick="openStockDetail('${escapeHtml(st.symbol)}')" class="text-right min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-lg pill-soft-primary text-xs font-bold">${escapeHtml(st.symbol)}</span>
+                      <span class="text-sm font-bold truncate">${escapeHtml(st.name)}</span>
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(st.sector)} · وزن ${fmtNum(weight, 1)}%</div>
+                  </button>
+                  <div class="text-left shrink-0">
+                    <div class="text-sm font-bold tabular">${fmtEGP(st.marketValue, 0)}</div>
+                    <div class="text-xs font-semibold tabular ${up ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtEGP(st.unrealizedPnL, 0, true)} (${fmtPct(st.unrealizedPct, 1)})</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">الكمية</div>
+                    <div class="font-semibold tabular">${fmtInt(st.qty)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">متوسط التكلفة</div>
+                    <div class="font-semibold tabular">${fmtNum(st.avgCost, 2)}</div>
+                  </div>
+                  <button type="button" onclick="openUpdateStockPriceModal('${escapeHtml(st.symbol)}')" class="text-right rounded-lg bg-[var(--content)] px-2 py-1 hover:opacity-80">
+                    <div class="text-[var(--muted-foreground)] flex items-center justify-between">
+                      <span>السعر الحالي</span>
+                      <span class="text-[var(--primary)] font-semibold">تحديث</span>
+                    </div>
+                    <div class="font-bold tabular">${fmtNum(st.currentPrice, 2)}</div>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      ` : '';
+
+      const catLabels = {
+        fund: { title: 'صناديق الاستثمار', badge: 'صندوق' },
+        gold: { title: 'الذهب والسبائك', badge: 'ذهب' },
+        certificate: { title: 'شهادات الادخار', badge: 'شهادة' },
+        usd: { title: 'الدولار الأمريكي', badge: 'دولار' }
+      };
+
+      const filteredAssets = showOthers
+        ? port.enrichedAssets.filter(a => state.assetFilter === 'all' || a.category === state.assetFilter)
+        : [];
+
+      const assetCards = filteredAssets.length > 0 ? `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-sm font-bold">${state.assetFilter === 'all' ? 'الأصول الأخرى' : catLabels[state.assetFilter].title}</h2>
+            <button type="button" onclick="openAssetModal('${state.assetFilter === 'all' ? 'gold' : state.assetFilter}')" class="text-xs font-semibold text-[var(--primary)]">+ إضافة أصل</button>
+          </div>
+          ${filteredAssets.map(a => renderAssetCard(a)).join('')}
+        </section>
+      ` : '';
+
+      const emptyMsg = (!stockCards && !assetCards) ? `
+        <div class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-8 text-center space-y-3">
+          <div class="text-sm font-bold">لا توجد أصول في هذا القسم بعد</div>
+          <div class="text-xs text-[var(--muted-foreground)]">ابدأ بإضافة صفقة شراء سهم أو أصل جديد كالذهب أو الشهادات أو الصناديق.</div>
+          <div class="flex justify-center gap-2 pt-1">
+            <button type="button" onclick="openTradeModal('buy')" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">+ شراء سهم</button>
+            <button type="button" onclick="openAssetModal('${state.assetFilter === 'all' || state.assetFilter === 'stock' ? 'gold' : state.assetFilter}')" class="px-4 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-bold">+ أصل جديد</button>
+          </div>
+        </div>
+      ` : '';
+
+      // Sector breakdown card when viewing stocks/all
+      const sectorCard = showStocks && port.sectors.length > 0 ? `
+        <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+          <h3 class="text-sm font-bold">توزيع الأسهم حسب القطاع</h3>
+          ${port.sectors.map(s => `
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium truncate">${escapeHtml(s.label)}</span>
+                <span class="tabular text-[var(--muted-foreground)]">${fmtNum(s.pct, 1)}% · <strong class="text-[var(--foreground)]">${fmtEGP(s.value, 0)}</strong></span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.max(2, s.pct).toFixed(1)}%; background-color:${s.color}"></div>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      ` : '';
+
+      return `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">${filterBar}</div>
+        ${stockCards}
+        ${assetCards}
+        ${emptyMsg}
+        ${sectorCard}
+      `;
+    }
+
+    function renderAssetCard(a) {
+      const up = a.pnl >= 0;
+      let subtitle = '', metaHtml = '', badgeText = '', badgeClass = 'pill-soft-primary';
+
+      if (a.category === 'fund') {
+        badgeText = 'صندوق استثمار';
+        badgeClass = 'pill-soft-primary';
+        subtitle = `${a.institution || 'صندوق مصري'} · ${fmtNum(a.units, 0)} وثيقة`;
+        metaHtml = `
+          <div><div class="text-[var(--muted-foreground)]">متوسط الوثيقة</div><div class="font-semibold tabular">${fmtNum(a.avgUnitCost, 2)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">السعر الحالي</div><div class="font-semibold tabular">${fmtNum(a.currentUnitPrice, 2)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">العائد</div><div class="font-bold tabular ${up ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtPct(a.pnlPct, 1)}</div></div>
+        `;
+      } else if (a.category === 'gold') {
+        badgeText = `ذهب عيار ${a.karat}`;
+        badgeClass = 'pill-soft-warning';
+        subtitle = `${fmtNum(a.grams, 2)} جرام · ${a.linkToRef ? 'مرتبط بالسعر المرجعي' : 'سعر مخصص'}`;
+        metaHtml = `
+          <div><div class="text-[var(--muted-foreground)]">شراء الجرام</div><div class="font-semibold tabular">${fmtInt(a.buyPricePerGram)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">الحالي للجرام</div><div class="font-semibold tabular">${fmtInt(a.unitRate)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">المصنعية</div><div class="font-semibold tabular">${fmtInt(a.makingFee || 0)}</div></div>
+        `;
+      } else if (a.category === 'certificate') {
+        badgeText = `عائد ${fmtNum(a.annualRate, 1)}%`;
+        badgeClass = 'pill-soft-success';
+        const cycleAr = { monthly: 'شهري', quarterly: 'ربع سنوي', annual: 'سنوي', maturity: 'عند الاستحقاق' }[a.payoutCycle] || 'شهري';
+        subtitle = `${a.bank || 'بنك مصري'} · صرف ${cycleAr}`;
+        const matText = a.maturityDays !== null
+          ? (a.maturityDays < 0 ? 'مستحقة' : `باقي ${a.maturityDays} يوم`)
+          : '—';
+        metaHtml = `
+          <div><div class="text-[var(--muted-foreground)]">العائد الشهري</div><div class="font-bold tabular text-[var(--success)]">${fmtEGP(a.monthlyInterest, 0)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">المتراكم</div><div class="font-semibold tabular">${fmtEGP(a.accrued, 0)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">الاستحقاق</div><div class="font-semibold">${matText}</div></div>
+        `;
+      } else if (a.category === 'usd') {
+        badgeText = 'دولار أمريكي';
+        badgeClass = 'pill-soft-primary';
+        subtitle = `${fmtNum(a.amount, 0)} $ · ${a.institution || 'نقدي/بنك'}`;
+        metaHtml = `
+          <div><div class="text-[var(--muted-foreground)]">متوسط الشراء</div><div class="font-semibold tabular">${fmtNum(a.buyRate, 2)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">سعر الصرف</div><div class="font-semibold tabular">${fmtNum(a.currentRate, 2)}</div></div>
+          <div><div class="text-[var(--muted-foreground)]">فرق العملة</div><div class="font-bold tabular ${up ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtPct(a.pnlPct, 1)}</div></div>
+        `;
+      }
+
+      return `
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${badgeClass}">${escapeHtml(badgeText)}</span>
+                <span class="text-sm font-bold">${escapeHtml(a.name)}</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(subtitle)}</div>
+            </div>
+            <div class="text-left shrink-0">
+              <div class="text-sm font-bold tabular">${fmtEGP(a.value, 0)}</div>
+              <div class="text-xs font-semibold tabular ${up ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${a.category === 'certificate' ? 'عائد متراكم' : fmtEGP(a.pnl, 0, true)}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--card-border)] text-xs">${metaHtml}</div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="openAssetModal('${a.category}', '${a.id}')" class="px-3 py-1 rounded-lg bg-[var(--content)] text-xs font-semibold">تعديل</button>
+            <button type="button" onclick="deleteAsset('${a.id}')" class="px-3 py-1 rounded-lg pill-soft-error text-xs font-semibold">حذف</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTradesTab(port) {
+      const searchLower = (state.tradeSearch || '').trim().toLowerCase();
+      const trades = port.tradeEnriched.filter(t => {
+        if (state.tradeFilter !== 'all' && t.type !== state.tradeFilter) return false;
+        if (searchLower && !(`${t.symbol} ${t.name} ${t.note || ''}`.toLowerCase().includes(searchLower))) return false;
+        return true;
+      });
+
+      return `
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">عدد الصفقات</div>
+            <div class="text-base font-bold tabular mt-0.5">${state.trades.length}</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">إجمالي العمولات</div>
+            <div class="text-base font-bold tabular mt-0.5">${fmtEGP(port.totalTradeFees, 0)}</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">الربح المحقق</div>
+            <div class="text-base font-bold tabular mt-0.5 ${port.totalRealizedPnL >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtEGP(port.totalRealizedPnL, 0, true)}</div>
+          </div>
+        </div>
+
+        <!-- Actions & Filter -->
+        <div class="space-y-2.5">
+          <div class="flex gap-2">
+            <button type="button" onclick="openTradeModal('buy')" class="flex-1 py-2.5 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold card-press">+ تسجيل شراء</button>
+            <button type="button" onclick="openTradeModal('sell')" class="flex-1 py-2.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold card-press">- تسجيل بيع</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="trade-search-input" type="search" value="${escapeHtml(state.tradeSearch)}" oninput="onTradeSearch(this.value)" placeholder="بحث برمز أو اسم السهم..." class="flex-1 min-w-0 rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 py-2 text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <div class="flex rounded-xl bg-[var(--card)] border border-[var(--border)] p-0.5 shrink-0 text-xs">
+              ${['all', 'buy', 'sell'].map(k => `
+                <button type="button" onclick="setTradeFilter('${k}')" class="px-2.5 py-1.5 rounded-lg font-semibold ${state.tradeFilter === k ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">${k === 'all' ? 'الكل' : k === 'buy' ? 'شراء' : 'بيع'}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Trades List -->
+        <section class="space-y-2.5">
+          ${trades.length === 0 ? `
+            <div class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-8 text-center text-xs text-[var(--muted-foreground)]">
+              لا توجد صفقات مطابقة للبحث.
+            </div>
+          ` : trades.map(t => {
+            const isBuy = t.type === 'buy';
+            const gross = Number(t.qty) * Number(t.price);
+            const net = isBuy ? gross + (Number(t.totalFees) || 0) : gross - (Number(t.totalFees) || 0);
+            return `
+              <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${isBuy ? 'pill-soft-success' : 'pill-soft-error'}">${isBuy ? 'شراء' : 'بيع'}</span>
+                      <span class="text-sm font-bold">${escapeHtml(t.symbol)}</span>
+                      <span class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(t.name)}</span>
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-1">${fmtDateAr(t.date)}${t.note ? ` · ${escapeHtml(t.note)}` : ''}</div>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <div class="text-sm font-bold tabular">${fmtEGP(net, 2)}</div>
+                    ${t.computedRealized !== null ? `
+                      <div class="text-xs font-semibold tabular ${t.computedRealized >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">محقق: ${fmtEGP(t.computedRealized, 0, true)}</div>
+                    ` : `<div class="text-xs text-[var(--muted-foreground)]">شامل العمولات</div>`}
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+                  <div class="flex items-center gap-3 text-[var(--muted-foreground)] tabular">
+                    <span>الكمية: <strong class="text-[var(--foreground)]">${fmtInt(t.qty)}</strong></span>
+                    <span>السعر: <strong class="text-[var(--foreground)]">${fmtNum(t.price, 2)}</strong></span>
+                    <span>الرسوم: <strong class="text-[var(--foreground)]">${fmtNum(t.totalFees || 0, 2)}</strong></span>
+                  </div>
+                  <button type="button" onclick="deleteTrade('${t.id}')" class="text-[var(--error)] font-semibold">حذف</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <div class="flex justify-center pt-1">
+          <button type="button" onclick="exportTradesCSV()" class="px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold card-press">تصدير سجل الصفقات (CSV لبرنامج Excel)</button>
+        </div>
+      `;
+    }
+
+    function renderDividendsTab(port) {
+      const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const monthlyEntries = Object.entries(port.divByMonth)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(-6)
+        .map(([ym, val]) => {
+          const mIdx = parseInt(ym.split('-')[1], 10) - 1;
+          return { label: monthNames[mIdx] || ym, value: val };
+        });
+
+      const divsSorted = [...state.dividends].sort((a, b) => b.date.localeCompare(a.date));
+
+      return `
+        <!-- Dividends KPI Card -->
+        <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">صافي الكوبونات والتوزيعات المستلمة</div>
+              <div class="text-2xl font-extrabold tabular mt-1 text-[var(--primary)]">${fmtEGP(port.totalDividendsNet, 2)}</div>
+            </div>
+            <button type="button" onclick="openDividendModal()" class="px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0 card-press">+ تسجيل كوبون</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+            <div class="rounded-xl bg-[var(--content)] p-2">
+              <div class="text-[var(--muted-foreground)]">قبل الضريبة</div>
+              <div class="font-bold tabular mt-0.5">${fmtEGP(port.totalDividendsGross, 0)}</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] p-2">
+              <div class="text-[var(--muted-foreground)]">ضريبة التوزيعات</div>
+              <div class="font-bold tabular mt-0.5 text-[var(--error)]">${fmtEGP(port.totalDividendsTax, 0)}</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] p-2">
+              <div class="text-[var(--muted-foreground)]">عائد التكلفة</div>
+              <div class="font-bold tabular mt-0.5 text-[var(--success)]">${fmtPct(port.yieldOnCost, 2, false)}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Monthly Dividend Chart -->
+        <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <h2 class="text-sm font-bold">التوزيعات النقدية الشهرية (صافي ج.م)</h2>
+          ${renderBarChartSVG(monthlyEntries)}
+        </section>
+
+        <!-- Fast Performance Indicators -->
+        <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+          <h2 class="text-sm font-bold">مؤشرات الأداء السريعة للمحفظة</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl bg-[var(--content)] p-3">
+              <div class="text-[var(--muted-foreground)]">العائد الكلي الشامل</div>
+              <div class="text-sm font-bold tabular mt-1 ${port.totalNetReturn >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtPct(port.totalNetReturnPct, 2)}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">أسهم + أصول + كوبونات + شهادات</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] p-3">
+              <div class="text-[var(--muted-foreground)]">دخل شهري متوقع</div>
+              <div class="text-sm font-bold tabular mt-1 text-[var(--success)]">${fmtEGP(port.monthlyPassiveIncome, 0)}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">من شهادات الادخار النشطة</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] p-3">
+              <div class="text-[var(--muted-foreground)]">أكبر تركّز في سهم</div>
+              <div class="text-sm font-bold tabular mt-1">${port.topHolding ? `${escapeHtml(port.topHolding.symbol)} (${fmtNum(port.topStockWeightOverall, 1)}%)` : '—'}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">${port.topStockWeightOverall > 35 ? 'تنبيه: تركز مرتفع فوق 35%' : 'توازن جيد في المحفظة'}</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] p-3">
+              <div class="text-[var(--muted-foreground)]">عائد الشهادات المتراكم</div>
+              <div class="text-sm font-bold tabular mt-1">${fmtEGP(port.certsAccrued, 0)}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">من تاريخ ربط الشهادات</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dividends Ledger -->
+        <section class="space-y-2.5">
+          <h2 class="text-sm font-bold px-0.5">سجل الكوبونات (${divsSorted.length})</h2>
+          ${divsSorted.length === 0 ? `
+            <div class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-8 text-center text-xs text-[var(--muted-foreground)]">
+              لم تقم بتسجيل أي كوبونات بعد.
+            </div>
+          ` : divsSorted.map(d => `
+            <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-lg pill-soft-primary text-xs font-bold">${escapeHtml(d.symbol)}</span>
+                    <span class="text-sm font-bold truncate">${escapeHtml(d.name)}</span>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-1">${fmtDateAr(d.date)}${d.note ? ` · ${escapeHtml(d.note)}` : ''}</div>
+                </div>
+                <div class="text-left shrink-0">
+                  <div class="text-sm font-bold tabular text-[var(--success)]">${fmtEGP(d.netAmount, 2)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">صافي مستلم</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+                <span class="tabular">${fmtInt(d.shares)} سهم × ${fmtNum(d.perShare, 2)} ج.م · ضريبة ${fmtNum(d.taxPct, 0)}%</span>
+                <button type="button" onclick="deleteDividend('${d.id}')" class="text-[var(--error)] font-semibold">حذف</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderWatchlistTab(port) {
+      const activeCount = port.activeAlerts.length;
+      return `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">قائمة المراقبة والتنبيهات (${port.watchlistEvaluated.length})</h2>
+            <div class="text-xs text-[var(--muted-foreground)]">${activeCount > 0 ? `${activeCount} تنبيه مفعّل حالياً` : 'لا توجد تنبيهات مفعّلة حالياً'}</div>
+          </div>
+          <button type="button" onclick="openWatchModal()" class="px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold card-press">+ إضافة مراقبة</button>
+        </div>
+
+        <section class="space-y-2.5">
+          ${port.watchlistEvaluated.length === 0 ? `
+            <div class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-8 text-center space-y-2">
+              <div class="text-sm font-bold">قائمة المراقبة فارغة</div>
+              <div class="text-xs text-[var(--muted-foreground)]">أضف أسهماً أو الدولار أو الذهب مع سعر مستهدف لتنبيهك فور وصوله.</div>
+            </div>
+          ` : port.watchlistEvaluated.map(w => {
+            const condLabel = w.condition === 'above' ? 'أعلى من أو يساوي' : 'أقل من أو يساوي';
+            const statusClass = w.activeAlert ? 'border-[var(--error)]' : 'border-[var(--border)]';
+            const barColor = w.triggered ? 'var(--error)' : (w.condition === 'above' ? 'var(--success)' : 'var(--warning)');
+            return `
+              <div class="rounded-2xl bg-[var(--card)] border ${statusClass} p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-lg pill-soft-primary text-xs font-bold">${escapeHtml(w.symbol)}</span>
+                      <span class="text-sm font-bold truncate">${escapeHtml(w.name)}</span>
+                      ${w.activeAlert ? `<span class="px-2 py-0.5 rounded-full pill-soft-error text-xs font-bold">تم التفعيل!</span>` : ''}
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-1">${condLabel} <strong class="text-[var(--foreground)] tabular">${fmtNum(w.targetPrice, 2)}</strong>${w.note ? ` · ${escapeHtml(w.note)}` : ''}</div>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <div class="text-sm font-bold tabular">${fmtNum(w.currentPrice, 2)}</div>
+                    <div class="text-xs tabular ${w.triggered ? 'text-[var(--error)] font-bold' : 'text-[var(--muted-foreground)]'}">${w.triggered ? 'وصل الهدف' : `باقي ${fmtNum(Math.abs(w.diffPct), 1)}%`}</div>
+                  </div>
+                </div>
+
+                <!-- Target progress bar -->
+                <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width:${w.progress.toFixed(1)}%; background-color:${barColor}"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openUpdateWatchPriceModal('${w.id}')" class="px-2.5 py-1 rounded-lg bg-[var(--content)] font-semibold">تحديث السعر</button>
+                    ${w.assetType === 'stock' ? `<button type="button" onclick="openTradeModal('buy', '${escapeHtml(w.symbol)}')" class="px-2.5 py-1 rounded-lg pill-soft-success font-semibold">شراء</button>` : ''}
+                    ${w.activeAlert ? `<button type="button" onclick="dismissWatchAlert('${w.id}')" class="px-2.5 py-1 rounded-lg pill-soft-warning font-semibold">كتم التنبيه</button>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="openWatchModal('${w.id}')" class="text-[var(--primary)] font-semibold">تعديل</button>
+                    <button type="button" onclick="deleteWatch('${w.id}')" class="text-[var(--error)] font-semibold">حذف</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3 text-xs text-[var(--muted-foreground)]">
+          ملاحظة: يتم حفظ وتحديث أسعار الأسهم يدوياً في هذه النسخة المحلية دون ربط بخادم خارجي. عند تحديث سعر سهم في المحفظة أو المراقبة، يتفعّل التنبيه تلقائياً فور وصول السعر للهدف.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Modal Sheet Infrastructure
+    // =========================================================================
+    function openModal(title, bodyHtml) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+          <div class="sheet-enter w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
+            <div class="pt-2.5 pb-2 px-4 border-b border-[var(--border)] shrink-0">
+              <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto mb-2.5 sm:hidden"></div>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold">${escapeHtml(title)}</h2>
+                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-[var(--content)] flex items-center justify-center text-[var(--muted-foreground)]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="overflow-y-auto px-4 py-4 space-y-3.5 text-sm">${bodyHtml}</div>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function inputClass() {
+      return 'w-full rounded-xl bg-[var(--content)] border border-[var(--border)] px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]';
+    }
+
+    // =========================================================================
+    // Quick Add Menu
+    // =========================================================================
+    function openQuickAddModal() {
+      openModal('إضافة سريعة', `
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openTradeModal('buy')" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold text-[var(--success)]">+ شراء سهم EGX</div>
+            <div class="text-xs text-[var(--muted-foreground)]">مع حاسبة العمولات والضرائب</div>
+          </button>
+          <button type="button" onclick="openTradeModal('sell')" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold text-[var(--error)]">- بيع سهم EGX</div>
+            <div class="text-xs text-[var(--muted-foreground)]">وحساب الربح/الخسارة المحققة</div>
+          </button>
+          <button type="button" onclick="openDividendModal()" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold text-[var(--primary)]">تسجيل كوبون نقدي</div>
+            <div class="text-xs text-[var(--muted-foreground)]">بعد خصم ضريبة التوزيعات</div>
+          </button>
+          <button type="button" onclick="openAssetModal('gold')" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold text-[var(--warning)]">إضافة ذهب</div>
+            <div class="text-xs text-[var(--muted-foreground)]">سبائك أو جنيهات (24/21/18)</div>
+          </button>
+          <button type="button" onclick="openAssetModal('certificate')" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold">شهادة ادخار بنكية</div>
+            <div class="text-xs text-[var(--muted-foreground)]">مع حساب العائد الشهري</div>
+          </button>
+          <button type="button" onclick="openAssetModal('fund')" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold">صندوق استثمار</div>
+            <div class="text-xs text-[var(--muted-foreground)]">نقدي أو أسهم أو ذهب</div>
+          </button>
+          <button type="button" onclick="openAssetModal('usd')" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold">رصيد دولار أمريكي</div>
+            <div class="text-xs text-[var(--muted-foreground)]">تحويل تلقائي للجنيه</div>
+          </button>
+          <button type="button" onclick="openWatchModal()" class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-4 text-right space-y-1 card-press">
+            <div class="text-sm font-bold">تنبيه مراقبة سعر</div>
+            <div class="text-xs text-[var(--muted-foreground)]">إشعار عند الوصول للهدف</div>
+          </button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // Trade Modal (Buy / Sell with live Brokerage & Tax Calculator)
+    // =========================================================================
+    function openTradeModal(defaultType = 'buy', presetSymbol = '') {
+      const port = computePortfolio();
+      const presetInfo = EGX_DIRECTORY.find(x => x.symbol === presetSymbol) || port.posMap[presetSymbol] || null;
+      const presetPrice = presetSymbol ? (state.stockPrices[presetSymbol] || (port.posMap[presetSymbol]?.avgCost || '')) : '';
+
+      const dirOptions = EGX_DIRECTORY.map(s => `<option value="${s.symbol}">${s.symbol} — ${s.name}</option>`).join('');
+
+      openModal(defaultType === 'sell' ? 'تسجيل صفقة بيع' : 'تسجيل صفقة شراء', `
+        <form id="trade-form" onsubmit="submitTradeForm(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-1.5 bg-[var(--content)] p-1 rounded-2xl">
+            <label class="cursor-pointer">
+              <input type="radio" name="tradeType" value="buy" class="sr-only peer" ${defaultType === 'buy' ? 'checked' : ''} onchange="recalcTradePreview()" />
+              <div class="text-center py-2 rounded-xl text-xs font-bold peer-checked:bg-[var(--success)] peer-checked:text-white text-[var(--muted-foreground)]">شراء سهم</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tradeType" value="sell" class="sr-only peer" ${defaultType === 'sell' ? 'checked' : ''} onchange="recalcTradePreview()" />
+              <div class="text-center py-2 rounded-xl text-xs font-bold peer-checked:bg-[var(--error)] peer-checked:text-white text-[var(--muted-foreground)]">بيع سهم</div>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">رمز السهم (EGX)</label>
+              <input id="tf-symbol" list="egx-symbols-list" required value="${escapeHtml(presetSymbol)}" oninput="onTradeSymbolInput(this.value)" placeholder="مثال: COMI" class="${inputClass()} uppercase" />
+              <datalist id="egx-symbols-list">${dirOptions}</datalist>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">التاريخ</label>
+              <input id="tf-date" type="date" required value="${todayISO()}" class="${inputClass()}" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">اسم الشركة</label>
+              <input id="tf-name" required value="${escapeHtml(presetInfo?.name || '')}" placeholder="البنك التجاري الدولي" class="${inputClass()}" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">القطاع</label>
+              <select id="tf-sector" class="${inputClass()}">
+                ${EGX_SECTORS.map(sec => `<option value="${sec}" ${presetInfo?.sector === sec ? 'selected' : ''}>${sec}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div id="tf-holding-hint" class="text-xs text-[var(--muted-foreground)] hidden"></div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">الكمية (عدد الأسهم)</label>
+              <input id="tf-qty" type="number" step="1" min="1" required oninput="recalcTradePreview()" placeholder="100" class="${inputClass()} tabular" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر التنفيذ (ج.م)</label>
+              <input id="tf-price" type="number" step="0.01" min="0.01" required value="${presetPrice ? fmtNum(Number(presetPrice), 2).replace(/,/g, '') : ''}" oninput="recalcTradePreview()" placeholder="0.00" class="${inputClass()} tabular" />
+            </div>
+          </div>
+
+          <!-- Auto Commission & Tax Breakdown -->
+          <div class="rounded-2xl bg-[var(--content)] border border-[var(--border)] p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold">حاسبة عمولات السمسرة والضرائب</span>
+              <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                <input id="tf-manual-fee-toggle" type="checkbox" onchange="toggleManualFee()" class="accent-[var(--primary)]" />
+                <span>تعديل يدوي</span>
+              </label>
+            </div>
+            <div id="tf-fee-breakdown" class="space-y-1 text-[var(--muted-foreground)]"></div>
+            <div id="tf-manual-fee-wrap" class="hidden">
+              <label class="block text-[var(--muted-foreground)] mb-1">إجمالي العمولات والضرائب (ج.م)</label>
+              <input id="tf-manual-fee" type="number" step="0.01" min="0" oninput="recalcTradePreview()" class="${inputClass()} tabular" />
+            </div>
+            <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-sm font-bold">
+              <span id="tf-net-label">إجمالي التكلفة</span>
+              <span id="tf-net-value" class="tabular">0.00 ج.م</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ملاحظة (اختياري)</label>
+            <input id="tf-note" placeholder="مثال: تعزيز المركز / جني أرباح" class="${inputClass()}" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold card-press">حفظ الصفقة</button>
+        </form>
+      `);
+      recalcTradePreview();
+      if (presetSymbol) onTradeSymbolInput(presetSymbol);
+    }
+
+    function onTradeSymbolInput(val) {
+      const sym = val.toUpperCase().trim();
+      const found = EGX_DIRECTORY.find(x => x.symbol === sym);
+      const port = computePortfolio();
+      const pos = port.posMap[sym];
+      if (found) {
+        const nameEl = document.getElementById('tf-name');
+        const secEl = document.getElementById('tf-sector');
+        if (nameEl && !nameEl.value) nameEl.value = found.name;
+        if (secEl) secEl.value = found.sector;
+      }
+      const hint = document.getElementById('tf-holding-hint');
+      if (hint) {
+        if (pos && pos.qty > 0) {
+          hint.classList.remove('hidden');
+          hint.innerHTML = `الرصيد الحالي: <strong class="tabular text-[var(--foreground)]">${fmtInt(pos.qty)}</strong> سهم · متوسط التكلفة: <strong class="tabular text-[var(--foreground)]">${fmtNum(pos.avgCost, 2)}</strong> ج.م`;
+        } else {
+          hint.classList.add('hidden');
+        }
+      }
+      recalcTradePreview();
+    }
+
+    function toggleManualFee() {
+      const checked = document.getElementById('tf-manual-fee-toggle')?.checked;
+      document.getElementById('tf-manual-fee-wrap')?.classList.toggle('hidden', !checked);
+      if (checked) {
+        const qty = Number(document.getElementById('tf-qty')?.value) || 0;
+        const price = Number(document.getElementById('tf-price')?.value) || 0;
+        document.getElementById('tf-manual-fee').value = calcTradeFees(qty * price).totalFees.toFixed(2);
+      }
+      recalcTradePreview();
+    }
+
+    function recalcTradePreview() {
+      const type = document.querySelector('input[name="tradeType"]:checked')?.value || 'buy';
+      const qty = Number(document.getElementById('tf-qty')?.value) || 0;
+      const price = Number(document.getElementById('tf-price')?.value) || 0;
+      const gross = qty * price;
+      const auto = calcTradeFees(gross);
+      const manualOn = document.getElementById('tf-manual-fee-toggle')?.checked;
+      const totalFees = manualOn ? (Number(document.getElementById('tf-manual-fee')?.value) || 0) : auto.totalFees;
+      const net = type === 'buy' ? gross + totalFees : Math.max(0, gross - totalFees);
+
+      const bd = document.getElementById('tf-fee-breakdown');
+      if (bd) {
+        bd.innerHTML = `
+          <div class="flex justify-between"><span>قيمة العملية (قبل الرسوم)</span><span class="tabular text-[var(--foreground)]">${fmtNum(gross, 2)} ج.م</span></div>
+          <div class="flex justify-between"><span>عمولة سمسرة (${fmtNum(state.settings.brokeragePct, 2)}% + ${fmtNum(state.settings.fixedFee, 0)})</span><span class="tabular">${fmtNum(auto.brokerageFee, 2)}</span></div>
+          <div class="flex justify-between"><span>ضريبة الدمغة (${fmtNum(state.settings.stampTaxPct, 2)}%)</span><span class="tabular">${fmtNum(auto.stampTax, 2)}</span></div>
+          <div class="flex justify-between"><span>رسوم البورصة والمقاصة (${fmtNum(state.settings.regulatoryPct, 2)}%)</span><span class="tabular">${fmtNum(auto.regulatoryFee, 2)}</span></div>
+          <div class="flex justify-between font-semibold text-[var(--foreground)]"><span>إجمالي العمولات والضرائب</span><span class="tabular">${fmtNum(totalFees, 2)} ج.م</span></div>
+        `;
+      }
+      const lbl = document.getElementById('tf-net-label');
+      const nv = document.getElementById('tf-net-value');
+      if (lbl) lbl.textContent = type === 'buy' ? 'إجمالي التكلفة الفعلية' : 'صافي العائد بعد الخصم';
+      if (nv) nv.textContent = `${fmtNum(net, 2)} ج.م`;
+    }
+
+    function submitTradeForm(e) {
+      e.preventDefault();
+      const type = document.querySelector('input[name="tradeType"]:checked')?.value || 'buy';
+      const symbol = document.getElementById('tf-symbol').value.toUpperCase().trim();
+      const date = document.getElementById('tf-date').value;
+      const name = document.getElementById('tf-name').value.trim() || symbol;
+      const sector = document.getElementById('tf-sector').value;
+      const qty = Number(document.getElementById('tf-qty').value);
+      const price = Number(document.getElementById('tf-price').value);
+      const note = document.getElementById('tf-note').value.trim();
+
+      if (!symbol || qty <= 0 || price <= 0) {
+        showToast('تأكد من إدخال الرمز والكمية والسعر بشكل صحيح', 'error');
+        return;
+      }
+
+      if (type === 'sell') {
+        const port = computePortfolio();
+        const held = port.posMap[symbol]?.qty || 0;
+        if (qty > held) {
+          showToast(`الكمية المتاحة للبيع من ${symbol} هي ${fmtInt(held)} سهم فقط`, 'error');
+          return;
+        }
+      }
+
+      const auto = calcTradeFees(qty * price);
+      const manualOn = document.getElementById('tf-manual-fee-toggle')?.checked;
+      const totalFees = manualOn ? round2(Number(document.getElementById('tf-manual-fee').value) || 0) : auto.totalFees;
+
+      state.trades.push({
+        id: uid('tr'),
+        date,
+        type,
+        symbol,
+        name,
+        sector,
+        qty,
+        price,
+        brokerageFee: auto.brokerageFee,
+        stampTax: auto.stampTax,
+        regulatoryFee: auto.regulatoryFee,
+        totalFees,
+        note
+      });
+
+      if (state.stockPrices[symbol] === undefined) {
+        state.stockPrices[symbol] = price;
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast(type === 'buy' ? `تم تسجيل شراء ${fmtInt(qty)} سهم من ${symbol}` : `تم تسجيل بيع ${fmtInt(qty)} سهم من ${symbol}`);
+    }
+
+    function deleteTrade(id) {
+      if (!confirm('هل تريد حذف هذه الصفقة؟ سيتم إعادة حساب متوسط التكلفة والأرباح المحققة تلقائياً.')) return;
+      state.trades = state.trades.filter(t => t.id !== id);
+      saveState();
+      render();
+      showToast('تم حذف الصفقة وتحديث الحسابات');
+    }
+
+    // =========================================================================
+    // Stock Detail & Inline Price Update
+    // =========================================================================
+    function openStockDetail(symbol) {
+      const port = computePortfolio();
+      const st = port.stockHoldings.find(s => s.symbol === symbol);
+      if (!st) return;
+      const relatedTrades = port.tradeEnriched.filter(t => t.symbol === symbol);
+      const up = st.unrealizedPnL >= 0;
+
+      openModal(`${st.symbol} — ${st.name}`, `
+        <div class="rounded-2xl bg-[var(--content)] p-3.5 space-y-2">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">القيمة السوقية</div>
+              <div class="text-xl font-extrabold tabular mt-0.5">${fmtEGP(st.marketValue, 2)}</div>
+            </div>
+            <div class="text-left">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold tabular ${up ? 'pill-soft-success' : 'pill-soft-error'}">${fmtPct(st.unrealizedPct, 2)}</span>
+              <div class="text-xs font-semibold tabular mt-1 ${up ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtEGP(st.unrealizedPnL, 0, true)}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-[var(--card-border)] text-xs">
+            <div><span class="text-[var(--muted-foreground)]">الكمية:</span> <strong class="tabular">${fmtInt(st.qty)} سهم</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">السعر الحالي:</span> <strong class="tabular">${fmtNum(st.currentPrice, 2)} ج.م</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">متوسط التكلفة:</span> <strong class="tabular">${fmtNum(st.avgCost, 2)} ج.م</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">نقطة التعادل (بالبيع):</span> <strong class="tabular">${fmtNum(st.breakEvenPrice, 2)} ج.م</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">أرباح محققة:</span> <strong class="tabular ${st.realizedPnL >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtEGP(st.realizedPnL, 0, true)}</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">كوبونات مستلمة:</span> <strong class="tabular text-[var(--primary)]">${fmtEGP(st.dividendsNet, 0)}</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">إجمالي العمولات:</span> <strong class="tabular">${fmtEGP(st.totalFees, 2)}</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">القطاع:</span> <strong>${escapeHtml(st.sector)}</strong></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openUpdateStockPriceModal('${escapeHtml(st.symbol)}')" class="py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-bold">تحديث السعر</button>
+          <button type="button" onclick="openDividendModal('${escapeHtml(st.symbol)}')" class="py-2.5 rounded-xl pill-soft-primary text-xs font-bold">+ تسجيل كوبون</button>
+          <button type="button" onclick="openTradeModal('buy', '${escapeHtml(st.symbol)}')" class="py-2.5 rounded-xl pill-soft-success text-xs font-bold">+ شراء إضافي</button>
+          <button type="button" onclick="openTradeModal('sell', '${escapeHtml(st.symbol)}')" class="py-2.5 rounded-xl pill-soft-error text-xs font-bold">- بيع</button>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <h3 class="text-xs font-bold text-[var(--muted-foreground)]">سجل عمليات ${escapeHtml(st.symbol)} (${relatedTrades.length})</h3>
+          ${relatedTrades.map(t => `
+            <div class="flex items-center justify-between rounded-xl bg-[var(--content)] px-3 py-2 text-xs">
+              <div>
+                <span class="font-bold ${t.type === 'buy' ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${t.type === 'buy' ? 'شراء' : 'بيع'}</span>
+                <span class="mx-1 tabular">${fmtInt(t.qty)} × ${fmtNum(t.price, 2)}</span>
+                <span class="text-[var(--muted-foreground)]">(${fmtDateAr(t.date)})</span>
+              </div>
+              <span class="tabular text-[var(--muted-foreground)]">رسوم ${fmtNum(t.totalFees || 0, 1)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openUpdateStockPriceModal(symbol) {
+      const current = state.stockPrices[symbol] ?? '';
+      openModal(`تحديث سعر ${symbol}`, `
+        <form onsubmit="submitStockPrice(event, '${escapeHtml(symbol)}')" class="space-y-3">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">السعر الحالي للسهم في البورصة المصرية (ج.م)</label>
+            <input id="upd-stock-price" type="number" step="0.01" min="0.01" required value="${current}" class="${inputClass()} tabular text-lg font-bold" autofocus />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">تحديث السعر وحساب الأرباح</button>
+        </form>
+      `);
+    }
+
+    function submitStockPrice(e, symbol) {
+      e.preventDefault();
+      const val = Number(document.getElementById('upd-stock-price').value);
+      if (val <= 0) return;
+      const wasActive = computePortfolio().activeAlerts.some(a => a.symbol === symbol);
+      state.stockPrices[symbol] = val;
+      const isNowActive = computePortfolio().activeAlerts.some(a => a.symbol === symbol);
+      saveState();
+      closeModal();
+      render();
+      if (!wasActive && isNowActive) {
+        showToast(`🔔 تم تحديث ${symbol} وتفعيل تنبيه السعر!`, 'warning');
+      } else {
+        showToast(`تم تحديث سعر ${symbol} إلى ${fmtNum(val, 2)} ج.م`);
+      }
+    }
+
+    // =========================================================================
+    // Other Assets Modal (Fund / Gold / Certificate / USD)
+    // =========================================================================
+    function openAssetModal(category = 'gold', editId = null) {
+      const existing = editId ? state.assets.find(a => a.id === editId) : null;
+      const cat = existing ? existing.category : category;
+
+      const tabs = [
+        { k: 'fund', l: 'صندوق' },
+        { k: 'gold', l: 'ذهب' },
+        { k: 'certificate', l: 'شهادة' },
+        { k: 'usd', l: 'دولار' }
+      ];
+
+      let fieldsHtml = '';
+      if (cat === 'fund') {
+        fieldsHtml = `
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">اسم الصندوق</label><input id="af-name" required value="${escapeHtml(existing?.name || '')}" placeholder="مثال: صندوق بريق النقدي" class="${inputClass()}" /></div>
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">جهة الإصدار / التطبيق</label><input id="af-inst" value="${escapeHtml(existing?.institution || '')}" placeholder="أزيموت / ثاندر / البنك الأهلي" class="${inputClass()}" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">عدد الوثائق</label><input id="af-units" type="number" step="0.01" min="0.01" required value="${existing?.units ?? ''}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">تاريخ الشراء</label><input id="af-date" type="date" value="${existing?.purchaseDate || todayISO()}" class="${inputClass()}" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">متوسط شراء الوثيقة (ج.م)</label><input id="af-avg" type="number" step="0.01" min="0.01" required value="${existing?.avgUnitCost ?? ''}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر الوثيقة الحالي (ج.م)</label><input id="af-cur" type="number" step="0.01" min="0.01" required value="${existing?.currentUnitPrice ?? ''}" class="${inputClass()} tabular" /></div>
+          </div>
+        `;
+      } else if (cat === 'gold') {
+        const karat = existing?.karat || 21;
+        fieldsHtml = `
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">الوصف</label><input id="af-name" required value="${escapeHtml(existing?.name || '')}" placeholder="مثال: سبيكة BTC / جنيه ذهب" class="${inputClass()}" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">العيار</label>
+              <select id="af-karat" class="${inputClass()}">
+                <option value="24" ${karat == 24 ? 'selected' : ''}>عيار 24 (سبائك)</option>
+                <option value="21" ${karat == 21 ? 'selected' : ''}>عيار 21 (جنيه/مشغولات)</option>
+                <option value="18" ${karat == 18 ? 'selected' : ''}>عيار 18</option>
+              </select>
+            </div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">الوزن بالجرام</label><input id="af-grams" type="number" step="0.01" min="0.01" required value="${existing?.grams ?? ''}" placeholder="8" class="${inputClass()} tabular" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر شراء الجرام (ج.م)</label><input id="af-buyg" type="number" step="1" min="1" required value="${existing?.buyPricePerGram ?? ''}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">إجمالي المصنعية (ج.م)</label><input id="af-making" type="number" step="1" min="0" value="${existing?.makingFee ?? 0}" class="${inputClass()} tabular" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 items-end">
+            <label class="flex items-center gap-2 text-xs py-2.5"><input id="af-link" type="checkbox" ${existing ? (existing.linkToRef ? 'checked' : '') : 'checked'} onchange="document.getElementById('af-customg-wrap').classList.toggle('hidden', this.checked)" class="accent-[var(--primary)]" /><span>ربط تلقائي بسعر الذهب المرجعي</span></label>
+            <div id="af-customg-wrap" class="${existing && !existing.linkToRef ? '' : 'hidden'}">
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر الجرام الحالي</label>
+              <input id="af-customg" type="number" step="1" min="1" value="${existing?.customPricePerGram ?? state.settings.gold21Rate}" class="${inputClass()} tabular" />
+            </div>
+          </div>
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">تاريخ الشراء</label><input id="af-date" type="date" value="${existing?.purchaseDate || todayISO()}" class="${inputClass()}" /></div>
+        `;
+      } else if (cat === 'certificate') {
+        const cycle = existing?.payoutCycle || 'monthly';
+        fieldsHtml = `
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">اسم الشهادة</label><input id="af-name" required value="${escapeHtml(existing?.name || '')}" placeholder="مثال: الشهادة البلاتينية" class="${inputClass()}" /></div>
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">اسم البنك</label><input id="af-bank" required value="${escapeHtml(existing?.bank || '')}" placeholder="البنك الأهلي / بنك مصر / CIB" class="${inputClass()}" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">المبلغ الأساسي (ج.م)</label><input id="af-principal" type="number" step="100" min="100" required value="${existing?.principal ?? ''}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">العائد السنوي %</label><input id="af-rate" type="number" step="0.1" min="0.1" required value="${existing?.annualRate ?? ''}" placeholder="23.5" class="${inputClass()} tabular" /></div>
+          </div>
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">دورية صرف العائد</label>
+            <select id="af-cycle" class="${inputClass()}">
+              <option value="monthly" ${cycle === 'monthly' ? 'selected' : ''}>شهري</option>
+              <option value="quarterly" ${cycle === 'quarterly' ? 'selected' : ''}>ربع سنوي</option>
+              <option value="annual" ${cycle === 'annual' ? 'selected' : ''}>سنوي</option>
+              <option value="maturity" ${cycle === 'maturity' ? 'selected' : ''}>عند الاستحقاق</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">تاريخ الربط</label><input id="af-start" type="date" required value="${existing?.startDate || todayISO()}" class="${inputClass()}" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">تاريخ الاستحقاق</label><input id="af-end" type="date" required value="${existing?.maturityDate || ''}" class="${inputClass()}" /></div>
+          </div>
+        `;
+      } else if (cat === 'usd') {
+        fieldsHtml = `
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">الوصف</label><input id="af-name" required value="${escapeHtml(existing?.name || 'حساب دولاري')}" class="${inputClass()}" /></div>
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">المكان / البنك</label><input id="af-inst" value="${escapeHtml(existing?.institution || '')}" placeholder="بنك / كاش" class="${inputClass()}" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">المبلغ بالدولار ($)</label><input id="af-amount" type="number" step="1" min="1" required value="${existing?.amount ?? ''}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">متوسط سعر الشراء (ج.م/$)</label><input id="af-buyrate" type="number" step="0.01" min="1" required value="${existing?.buyRate ?? ''}" class="${inputClass()} tabular" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 items-end">
+            <label class="flex items-center gap-2 text-xs py-2.5"><input id="af-link" type="checkbox" ${existing ? (existing.linkToRef ? 'checked' : '') : 'checked'} onchange="document.getElementById('af-customr-wrap').classList.toggle('hidden', this.checked)" class="accent-[var(--primary)]" /><span>ربط تلقائي بسعر الدولار المرجعي</span></label>
+            <div id="af-customr-wrap" class="${existing && !existing.linkToRef ? '' : 'hidden'}">
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر صرف مخصص</label>
+              <input id="af-customr" type="number" step="0.01" min="1" value="${existing?.customRate ?? state.settings.usdRate}" class="${inputClass()} tabular" />
+            </div>
+          </div>
+          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">تاريخ الشراء</label><input id="af-date" type="date" value="${existing?.purchaseDate || todayISO()}" class="${inputClass()}" /></div>
+        `;
+      }
+
+      openModal(existing ? 'تعديل الأصل' : 'إضافة أصل جديد', `
+        ${!existing ? `
+          <div class="grid grid-cols-4 gap-1 bg-[var(--content)] p-1 rounded-2xl text-xs">
+            ${tabs.map(t => `
+              <button type="button" onclick="openAssetModal('${t.k}')" class="py-2 rounded-xl font-bold ${cat === t.k ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">${t.l}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+        <form onsubmit="submitAssetForm(event, '${cat}', '${editId || ''}')" class="space-y-3">
+          ${fieldsHtml}
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">${existing ? 'حفظ التعديلات' : 'إضافة للمحفظة'}</button>
+        </form>
+      `);
+    }
+
+    function submitAssetForm(e, cat, editId) {
+      e.preventDefault();
+      let obj = { id: editId || uid('as'), category: cat };
+      if (cat === 'fund') {
+        obj.name = document.getElementById('af-name').value.trim();
+        obj.institution = document.getElementById('af-inst').value.trim();
+        obj.units = Number(document.getElementById('af-units').value);
+        obj.avgUnitCost = Number(document.getElementById('af-avg').value);
+        obj.currentUnitPrice = Number(document.getElementById('af-cur').value);
+        obj.purchaseDate = document.getElementById('af-date').value;
+      } else if (cat === 'gold') {
+        obj.name = document.getElementById('af-name').value.trim();
+        obj.karat = Number(document.getElementById('af-karat').value);
+        obj.grams = Number(document.getElementById('af-grams').value);
+        obj.buyPricePerGram = Number(document.getElementById('af-buyg').value);
+        obj.makingFee = Number(document.getElementById('af-making').value) || 0;
+        obj.linkToRef = document.getElementById('af-link').checked;
+        obj.customPricePerGram = obj.linkToRef ? null : Number(document.getElementById('af-customg').value);
+        obj.purchaseDate = document.getElementById('af-date').value;
+      } else if (cat === 'certificate') {
+        obj.name = document.getElementById('af-name').value.trim();
+        obj.bank = document.getElementById('af-bank').value.trim();
+        obj.principal = Number(document.getElementById('af-principal').value);
+        obj.annualRate = Number(document.getElementById('af-rate').value);
+        obj.payoutCycle = document.getElementById('af-cycle').value;
+        obj.startDate = document.getElementById('af-start').value;
+        obj.maturityDate = document.getElementById('af-end').value;
+      } else if (cat === 'usd') {
+        obj.name = document.getElementById('af-name').value.trim();
+        obj.institution = document.getElementById('af-inst').value.trim();
+        obj.amount = Number(document.getElementById('af-amount').value);
+        obj.buyRate = Number(document.getElementById('af-buyrate').value);
+        obj.linkToRef = document.getElementById('af-link').checked;
+        obj.customRate = obj.linkToRef ? null : Number(document.getElementById('af-customr').value);
+        obj.purchaseDate = document.getElementById('af-date').value;
+      }
+
+      if (editId) {
+        const idx = state.assets.findIndex(a => a.id === editId);
+        if (idx >= 0) state.assets[idx] = obj;
+      } else {
+        state.assets.push(obj);
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast(editId ? 'تم تحديث بيانات الأصل' : 'تمت إضافة الأصل إلى محفظتك');
+    }
+
+    function deleteAsset(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الأصل؟')) return;
+      state.assets = state.assets.filter(a => a.id !== id);
+      saveState();
+      render();
+      showToast('تم حذف الأصل');
+    }
+
+    // =========================================================================
+    // Dividends Modal
+    // =========================================================================
+    function openDividendModal(presetSymbol = '') {
+      const port = computePortfolio();
+      const pos = presetSymbol ? port.posMap[presetSymbol] : null;
+      const dirOptions = EGX_DIRECTORY.map(s => `<option value="${s.symbol}">${s.symbol} — ${s.name}</option>`).join('');
+
+      openModal('تسجيل كوبون / توزيع نقدي', `
+        <form onsubmit="submitDividendForm(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">رمز السهم</label>
+              <input id="df-symbol" list="div-sym-list" required value="${escapeHtml(presetSymbol)}" oninput="onDivSymbolInput(this.value)" placeholder="مثال: ABUK" class="${inputClass()} uppercase" />
+              <datalist id="div-sym-list">${dirOptions}</datalist>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">تاريخ الصرف</label>
+              <input id="df-date" type="date" required value="${todayISO()}" class="${inputClass()}" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">اسم الشركة</label>
+            <input id="df-name" required value="${escapeHtml(pos?.name || '')}" placeholder="أبوقير للأسمدة" class="${inputClass()}" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">عدد الأسهم</label>
+              <input id="df-shares" type="number" step="1" min="1" required value="${pos?.qty || ''}" oninput="recalcDivPreview()" class="${inputClass()} tabular" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">الكوبون/سهم</label>
+              <input id="df-per" type="number" step="0.01" min="0.01" required oninput="recalcDivPreview()" class="${inputClass()} tabular" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">ضريبة %</label>
+              <input id="df-tax" type="number" step="0.5" min="0" max="50" value="${state.settings.dividendTaxPct}" oninput="recalcDivPreview()" class="${inputClass()} tabular" />
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[var(--content)] p-3 text-xs space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">إجمالي قبل الضريبة</span><span id="df-gross" class="tabular font-semibold">0.00 ج.م</span></div>
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">ضريبة التوزيعات المخصومة</span><span id="df-taxval" class="tabular text-[var(--error)]">0.00 ج.م</span></div>
+            <div class="flex justify-between text-sm font-bold pt-1.5 border-t border-[var(--card-border)]"><span>صافي الكوبون المستلم</span><span id="df-net" class="tabular text-[var(--success)]">0.00 ج.م</span></div>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ملاحظة</label>
+            <input id="df-note" placeholder="مثال: القسط الأول 2026" class="${inputClass()}" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">حفظ الكوبون</button>
+        </form>
+      `);
+      recalcDivPreview();
+    }
+
+    function onDivSymbolInput(val) {
+      const sym = val.toUpperCase().trim();
+      const port = computePortfolio();
+      const pos = port.posMap[sym];
+      const dir = EGX_DIRECTORY.find(x => x.symbol === sym);
+      if (pos) {
+        document.getElementById('df-name').value = pos.name;
+        if (!document.getElementById('df-shares').value) document.getElementById('df-shares').value = pos.qty;
+      } else if (dir) {
+        document.getElementById('df-name').value = dir.name;
+      }
+      recalcDivPreview();
+    }
+
+    function recalcDivPreview() {
+      const shares = Number(document.getElementById('df-shares')?.value) || 0;
+      const per = Number(document.getElementById('df-per')?.value) || 0;
+      const taxPct = Number(document.getElementById('df-tax')?.value) || 0;
+      const gross = shares * per;
+      const taxVal = gross * (taxPct / 100);
+      const net = gross - taxVal;
+      if (document.getElementById('df-gross')) document.getElementById('df-gross').textContent = `${fmtNum(gross, 2)} ج.م`;
+      if (document.getElementById('df-taxval')) document.getElementById('df-taxval').textContent = `${fmtNum(taxVal, 2)} ج.م`;
+      if (document.getElementById('df-net')) document.getElementById('df-net').textContent = `${fmtNum(net, 2)} ج.م`;
+    }
+
+    function submitDividendForm(e) {
+      e.preventDefault();
+      const symbol = document.getElementById('df-symbol').value.toUpperCase().trim();
+      const date = document.getElementById('df-date').value;
+      const name = document.getElementById('df-name').value.trim() || symbol;
+      const shares = Number(document.getElementById('df-shares').value);
+      const perShare = Number(document.getElementById('df-per').value);
+      const taxPct = Number(document.getElementById('df-tax').value) || 0;
+      const gross = round2(shares * perShare);
+      const taxAmount = round2(gross * (taxPct / 100));
+      const netAmount = round2(gross - taxAmount);
+      const note = document.getElementById('df-note').value.trim();
+
+      state.dividends.push({ id: uid('dv'), date, symbol, name, shares, perShare, taxPct, gross, taxAmount, netAmount, note });
+      saveState();
+      closeModal();
+      render();
+      showToast(`تم تسجيل كوبون ${symbol} بصافي ${fmtNum(netAmount, 2)} ج.م`);
+    }
+
+    function deleteDividend(id) {
+      if (!confirm('حذف سجل الكوبون؟')) return;
+      state.dividends = state.dividends.filter(d => d.id !== id);
+      saveState();
+      render();
+      showToast('تم حذف الكوبون');
+    }
+
+    // =========================================================================
+    // Watchlist & Target Price Alert Modal
+    // =========================================================================
+    function openWatchModal(editId = null) {
+      const existing = editId ? state.watchlist.find(w => w.id === editId) : null;
+      const dirOptions = EGX_DIRECTORY.map(s => `<option value="${s.symbol}">${s.symbol} — ${s.name}</option>`).join('');
+
+      openModal(existing ? 'تعديل عنصر المراقبة' : 'إضافة إلى قائمة المراقبة', `
+        <form onsubmit="submitWatchForm(event, '${editId || ''}')" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">نوع الأصل</label>
+              <select id="wf-type" class="${inputClass()}">
+                <option value="stock" ${(existing?.assetType || 'stock') === 'stock' ? 'selected' : ''}>سهم بورصة (EGX)</option>
+                <option value="usd" ${existing?.assetType === 'usd' ? 'selected' : ''}>الدولار الأمريكي</option>
+                <option value="gold" ${existing?.assetType === 'gold' ? 'selected' : ''}>الذهب عيار 21</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">الرمز</label>
+              <input id="wf-symbol" list="wl-sym-list" required value="${escapeHtml(existing?.symbol || '')}" oninput="onWatchSymInput(this.value)" placeholder="مثال: ETEL" class="${inputClass()} uppercase" />
+              <datalist id="wl-sym-list">${dirOptions}</datalist>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">الاسم</label>
+            <input id="wf-name" required value="${escapeHtml(existing?.name || '')}" placeholder="المصرية للاتصالات" class="${inputClass()}" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">السعر الحالي (ج.م)</label>
+              <input id="wf-cur" type="number" step="0.01" min="0.01" required value="${existing?.currentPrice ?? ''}" class="${inputClass()} tabular" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">السعر المستهدف (ج.م)</label>
+              <input id="wf-target" type="number" step="0.01" min="0.01" required value="${existing?.targetPrice ?? ''}" class="${inputClass()} tabular" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">شرط التنبيه</label>
+            <select id="wf-cond" class="${inputClass()}">
+              <option value="above" ${(existing?.condition || 'below') === 'above' ? 'selected' : ''}>نبهني عند الصعود إلى الهدف أو أعلى (بيع / مقاومة)</option>
+              <option value="below" ${(existing?.condition || 'below') === 'below' ? 'selected' : ''}>نبهني عند الهبوط إلى الهدف أو أقل (شراء / دعم)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ملاحظة</label>
+            <input id="wf-note" value="${escapeHtml(existing?.note || '')}" placeholder="منطقة شراء قوية / هدف بيع" class="${inputClass()}" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">${existing ? 'حفظ التعديلات' : 'إضافة للمراقبة'}</button>
+        </form>
+      `);
+    }
+
+    function onWatchSymInput(val) {
+      const sym = val.toUpperCase().trim();
+      const found = EGX_DIRECTORY.find(x => x.symbol === sym);
+      if (found) document.getElementById('wf-name').value = found.name;
+      if (state.stockPrices[sym] !== undefined) document.getElementById('wf-cur').value = state.stockPrices[sym];
+    }
+
+    function submitWatchForm(e, editId) {
+      e.preventDefault();
+      const assetType = document.getElementById('wf-type').value;
+      const symbol = document.getElementById('wf-symbol').value.toUpperCase().trim();
+      const name = document.getElementById('wf-name').value.trim() || symbol;
+      const currentPrice = Number(document.getElementById('wf-cur').value);
+      const targetPrice = Number(document.getElementById('wf-target').value);
+      const condition = document.getElementById('wf-cond').value;
+      const note = document.getElementById('wf-note').value.trim();
+
+      if (assetType === 'stock') state.stockPrices[symbol] = currentPrice;
+      if (assetType === 'usd') state.settings.usdRate = currentPrice;
+      if (assetType === 'gold') state.settings.gold21Rate = currentPrice;
+
+      const obj = { id: editId || uid('wl'), symbol, name, assetType, condition, targetPrice, currentPrice, dismissed: false, note };
+      if (editId) {
+        const idx = state.watchlist.findIndex(w => w.id === editId);
+        if (idx >= 0) state.watchlist[idx] = obj;
+      } else {
+        state.watchlist.push(obj);
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast(editId ? 'تم تحديث التنبيه' : 'تمت إضافة العنصر لقائمة المراقبة');
+    }
+
+    function openUpdateWatchPriceModal(id) {
+      const w = state.watchlist.find(x => x.id === id);
+      if (!w) return;
+      const cur = w.assetType === 'stock' ? (state.stockPrices[w.symbol] ?? w.currentPrice)
+        : w.assetType === 'usd' ? state.settings.usdRate
+        : w.assetType === 'gold' ? state.settings.gold21Rate
+        : w.currentPrice;
+
+      openModal(`تحديث سعر ${w.symbol}`, `
+        <form onsubmit="submitWatchPrice(event, '${id}')" class="space-y-3">
+          <div class="text-xs text-[var(--muted-foreground)]">الهدف: ${w.condition === 'above' ? 'أعلى من أو يساوي' : 'أقل من أو يساوي'} <strong class="tabular text-[var(--foreground)]">${fmtNum(w.targetPrice, 2)}</strong></div>
+          <input id="upd-wl-price" type="number" step="0.01" min="0.01" required value="${cur}" class="${inputClass()} tabular text-lg font-bold" />
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">تحديث السعر</button>
+        </form>
+      `);
+    }
+
+    function submitWatchPrice(e, id) {
+      e.preventDefault();
+      const w = state.watchlist.find(x => x.id === id);
+      if (!w) return;
+      const val = Number(document.getElementById('upd-wl-price').value);
+      w.currentPrice = val;
+      w.dismissed = false;
+      if (w.assetType === 'stock') state.stockPrices[w.symbol] = val;
+      if (w.assetType === 'usd') state.settings.usdRate = val;
+      if (w.assetType === 'gold') state.settings.gold21Rate = val;
+      const crossed = w.condition === 'above' ? val >= w.targetPrice : val <= w.targetPrice;
+      saveState();
+      closeModal();
+      render();
+      if (crossed) showToast(`🔔 تنبيه! ${w.symbol} وصل إلى السعر المستهدف (${fmtNum(w.targetPrice, 2)})`, 'warning');
+      else showToast(`تم تحديث سعر ${w.symbol}`);
+    }
+
+    function dismissWatchAlert(id) {
+      const w = state.watchlist.find(x => x.id === id);
+      if (w) {
+        w.dismissed = true;
+        saveState();
+        render();
+        showToast('تم كتم التنبيه');
+      }
+    }
+
+    function deleteWatch(id) {
+      state.watchlist = state.watchlist.filter(w => w.id !== id);
+      saveState();
+      render();
+      showToast('تم حذف العنصر من المراقبة');
+    }
+
+    // =========================================================================
+    // Reference Rates & Settings Modals
+    // =========================================================================
+    function openRefRateModal() {
+      openModal('أسعار المرجع (الدولار والذهب)', `
+        <form onsubmit="submitRefRates(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر صرف الدولار الأمريكي (ج.م/$)</label>
+            <input id="rr-usd" type="number" step="0.01" min="1" required value="${state.settings.usdRate}" class="${inputClass()} tabular font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر جرام الذهب عيار 21 (ج.م)</label>
+            <input id="rr-gold" type="number" step="1" min="100" required value="${state.settings.gold21Rate}" class="${inputClass()} tabular font-bold" />
+          </div>
+          <div class="rounded-xl bg-[var(--content)] p-3 text-xs text-[var(--muted-foreground)] space-y-1">
+            <div>يُحسب تلقائياً: عيار 24 = <strong class="tabular text-[var(--foreground)]">${fmtInt(goldRateForKarat(24))} ج.م</strong> · عيار 18 = <strong class="tabular text-[var(--foreground)]">${fmtInt(goldRateForKarat(18))} ج.م</strong></div>
+            <div>تتحدّث قيمة جميع أصول الدولار والذهب المرتبطة فوراً.</div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">تحديث الأسعار</button>
+        </form>
+      `);
+    }
+
+    function submitRefRates(e) {
+      e.preventDefault();
+      state.settings.usdRate = Number(document.getElementById('rr-usd').value);
+      state.settings.gold21Rate = Number(document.getElementById('rr-gold').value);
+      saveState();
+      closeModal();
+      render();
+      showToast('تم تحديث أسعار الدولار والذهب وإعادة تقييم المحفظة');
+    }
+
+    function openSettingsModal() {
+      const s = state.settings;
+      openModal('الإعدادات والعمولات والنسخ الاحتياطي', `
+        <form onsubmit="submitSettings(event)" class="space-y-3">
+          <h3 class="text-xs font-bold text-[var(--muted-foreground)]">إعدادات عمولات السمسرة والضرائب (EGX)</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">عمولة السمسرة %</label><input id="st-broker" type="number" step="0.01" min="0" value="${s.brokeragePct}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">عمولة ثابتة/أمر (ج.م)</label><input id="st-fixed" type="number" step="0.5" min="0" value="${s.fixedFee}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">ضريبة الدمغة %</label><input id="st-stamp" type="number" step="0.01" min="0" value="${s.stampTaxPct}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">رسوم البورصة والمقاصة %</label><input id="st-reg" type="number" step="0.01" min="0" value="${s.regulatoryPct}" class="${inputClass()} tabular" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">ضريبة الكوبونات %</label><input id="st-divtax" type="number" step="0.5" min="0" max="50" value="${s.dividendTaxPct}" class="${inputClass()} tabular" /></div>
+            <div class="flex items-end pb-2 text-xs text-[var(--muted-foreground)]">الإجمالي: <strong class="mx-1 tabular text-[var(--foreground)]">${fmtNum(totalFeePct(), 2)}%</strong> + ثابت</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">سعر الدولار (ج.م)</label><input id="st-usd" type="number" step="0.01" min="1" value="${s.usdRate}" class="${inputClass()} tabular" /></div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">ذهب عيار 21 (ج.م)</label><input id="st-gold" type="number" step="1" min="100" value="${s.gold21Rate}" class="${inputClass()} tabular" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">حفظ الإعدادات</button>
+        </form>
+
+        <div class="pt-3 border-t border-[var(--border)] space-y-2.5">
+          <h3 class="text-xs font-bold text-[var(--muted-foreground)]">إدارة البيانات والنسخ الاحتياطي</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportBackupJSON()" class="py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">تصدير نسخة JSON</button>
+            <label class="py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-center cursor-pointer">
+              استيراد نسخة JSON
+              <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+          <button type="button" onclick="exportTradesCSV()" class="w-full py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">تصدير سجل الصفقات CSV (Excel)</button>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="startFreshPortfolio()" class="py-2.5 rounded-xl pill-soft-warning text-xs font-bold">بدء محفظة فارغة</button>
+            <button type="button" onclick="restoreDemoData()" class="py-2.5 rounded-xl pill-soft-primary text-xs font-bold">استعادة البيانات التجريبية</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitSettings(e) {
+      e.preventDefault();
+      state.settings.brokeragePct = Number(document.getElementById('st-broker').value) || 0;
+      state.settings.fixedFee = Number(document.getElementById('st-fixed').value) || 0;
+      state.settings.stampTaxPct = Number(document.getElementById('st-stamp').value) || 0;
+      state.settings.regulatoryPct = Number(document.getElementById('st-reg').value) || 0;
+      state.settings.dividendTaxPct = Number(document.getElementById('st-divtax').value) || 0;
+      state.settings.usdRate = Number(document.getElementById('st-usd').value) || 1;
+      state.settings.gold21Rate = Number(document.getElementById('st-gold').value) || 1;
+      saveState();
+      closeModal();
+      render();
+      showToast('تم حفظ الإعدادات بنجاح');
+    }
+
+    function startFreshPortfolio() {
+      if (!confirm('هل تريد مسح البيانات الحالية وبدء محفظة فارغة لإدخال استثماراتك الفعلية؟')) return;
+      state = createEmptyState();
+      saveState();
+      closeModal();
+      render();
+      showToast('تم تجهيز محفظة فارغة — ابدأ بإضافة صفقاتك وأصولك!');
+    }
+
+    function restoreDemoData() {
+      if (!confirm('هل تريد استبدال البيانات الحالية بالبيانات التجريبية؟')) return;
+      state = createDemoState();
+      saveState();
+      closeModal();
+      render();
+      showToast('تمت استعادة البيانات التجريبية');
+    }
+
+    // =========================================================================
+    // Export / Import (JSON & Excel-friendly CSV with UTF-8 BOM)
+    // =========================================================================
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackupJSON() {
+      downloadFile(`mahfazti-egx-backup-${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('تم تنزيل النسخة الاحتياطية JSON');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.trades)) {
+            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+            return;
+          }
+          state = { ...createEmptyState(), ...parsed, settings: { ...createDemoState().settings, ...(parsed.settings || {}) } };
+          saveState();
+          closeModal();
+          render();
+          showToast('تم استيراد النسخة الاحتياطية بنجاح');
+        } catch (err) {
+          showToast('تعذّر قراءة ملف JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportTradesCSV() {
+      const header = ['التاريخ', 'النوع', 'الرمز', 'الاسم', 'القطاع', 'الكمية', 'السعر', 'العمولات والضرائب', 'ملاحظة'];
+      const rows = state.trades.map(t => [
+        t.date,
+        t.type === 'buy' ? 'شراء' : 'بيع',
+        t.symbol,
+        `"${(t.name || '').replace(/"/g, '""')}"`,
+        `"${(t.sector || '').replace(/"/g, '""')}"`,
+        t.qty,
+        t.price,
+        t.totalFees || 0,
+        `"${(t.note || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      downloadFile(`egx-trades-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('تم تصدير سجل الصفقات CSV');
+    }
+
+    // =========================================================================
+    // Navigation & UI Event Wiring
+    // =========================================================================
+    function switchTab(tab, optionalFilter = null) {
+      state.activeTab = tab;
+      if (optionalFilter) state.assetFilter = optionalFilter;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setAssetFilter(f) {
+      state.assetFilter = f;
+      render();
+    }
+
+    function setTradeFilter(f) {
+      state.tradeFilter = f;
+      render();
+    }
+
+    function onTradeSearch(v) {
+      state.tradeSearch = v;
+      const cursor = document.getElementById('trade-search-input')?.selectionStart;
+      render();
+      const el = document.getElementById('trade-search-input');
+      if (el) {
+        el.focus();
+        if (typeof cursor === 'number') el.setSelectionRange(cursor, cursor);
+      }
+    }
+
+    function setChartRange(r) {
+      state.chartRange = r;
+      render();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('btn-toggle-privacy').addEventListener('click', () => {
+      state.hideBalances = !state.hideBalances;
+      saveState();
+      render();
+    });
+    document.getElementById('btn-toggle-width').addEventListener('click', () => {
+      state.wideMode = !state.wideMode;
+      saveState();
+      render();
+    });
+    document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+    document.getElementById('btn-quick-add').addEventListener('click', openQuickAddModal);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Initial render
+    render();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

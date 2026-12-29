@@ -1,0 +1,21 @@
+{
+  "name": "محفظتي — متابعة البورصة المصرية والاستثمارات",
+  "short_name": "محفظتي EGX",
+  "description": "تطبيق عربي لمتابعة أسهم البورصة المصرية والصناديق والذهب وشهادات الادخار والدولار بالجنيه المصري",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fa",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
